@@ -37,7 +37,7 @@ if command -v ufw >/dev/null && ufw status | grep -q active; then
   ufw allow 80/tcp; ufw allow 443/tcp; ufw allow 443/udp
 fi
 
-echo "==> Swap (helps on 1 GB machines)"
+echo "==> Swap (helps on 1-2 GB machines)"
 if [ "$(swapon --show | wc -l)" -eq 0 ] && [ "$(free -m | awk '/Mem:/{print $2}')" -lt 3000 ]; then
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   echo '/swapfile none swap sw 0 0' >> /etc/fstab

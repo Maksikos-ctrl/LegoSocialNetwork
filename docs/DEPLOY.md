@@ -15,7 +15,7 @@ Files: [`docker-compose.prod.yml`](../docker-compose.prod.yml), [`deploy/Caddyfi
 
 ## 1. Server
 
-Any VPS with 2 GB RAM, Ubuntu 24.04 and a public IPv4 is enough (the JVM and Postgres together use about 1 GB). Images are built for both amd64 and arm64. Free option: the Oracle Cloud "Always Free" ARM VM with a DuckDNS subdomain, step by step (in Russian) in [DEPLOY-ORACLE.ru.md](DEPLOY-ORACLE.ru.md). Paid options: Hetzner CX22, Netcup VPS, DigitalOcean / Vultr basic droplet.
+Any VPS with 2 GB RAM, Ubuntu 24.04 and a public IPv4 is enough (the JVM and Postgres together use about 1 GB). Images are built for both amd64 and arm64. Step-by-step guides in Russian: [Azure for Students](DEPLOY-AZURE.ru.md) (x64 VM, Azure DNS name) and [Oracle Cloud Always Free](DEPLOY-ORACLE.ru.md) (ARM VM, DuckDNS). Paid options: Hetzner CX22, Netcup VPS, DigitalOcean / Vultr basic droplet.
 
 `deploy/setup-server.sh <domain> <email>` (run with sudo) does the server part below in one go: Docker, OS firewall, `/opt/brickhouse` and a `deploy/.env` with random secrets.
 
