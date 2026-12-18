@@ -49,6 +49,11 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      # AI gift finder: Claude picks the sets when a key is set, a built-in ranking otherwise
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+      # demo posts and chats in the community section
+      DEMO_COMMUNITY: ${DEMO_COMMUNITY:-true}
       UPLOADS_DIR: /data/uploads
       JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70}
     volumes:
