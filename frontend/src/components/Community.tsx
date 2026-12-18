@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Camera, Heart, ImagePlus, LoaderCircle, Trash2, X } from 'lucide-react'
+import { Camera, Heart, ImagePlus, LoaderCircle, MessageSquare, Trash2, X } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError, fileUrl } from '../lib/api'
 import type { Page, Post, SetCard } from '../lib/types'
@@ -12,6 +12,7 @@ import { useUi } from '../store/ui'
 import { Avatar } from './Avatar'
 import { SetImage } from './SetImage'
 import { useT } from '../i18n'
+import { Comments } from './Comments'
 
 export type FeedFilter = { scope?: 'all' | 'following'; set?: string; author?: string }
 
@@ -68,6 +69,7 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
   const [liked, setLiked] = useState(post.likedByMe)
   const [count, setCount] = useState(post.likeCount)
   const [burst, setBurst] = useState(0)
+  const [showComments, setShowComments] = useState(false)
 
   const like = async () => {
     if (!token) { toast(t('community.signInToLike')); return }
@@ -130,14 +132,17 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
             <Avatar collector={post.author} size={34} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{post.author.name}</span>
-              <span className="block text-xs text-black/45">{formatDate(post.createdAt)}</span>
+              <span className="block text-xs text-black/60">{formatDate(post.createdAt)}</span>
             </span>
           </Link>
           {post.mine && (
-            <button onClick={() => remove.mutate()} className="grid size-9 place-items-center rounded-full text-black/40 transition hover:bg-black/5 hover:text-brick-red" aria-label={t('community.delete')} title={t('community.delete')}>
+            <button onClick={() => remove.mutate()} className="grid size-9 place-items-center rounded-full text-black/60 transition hover:bg-black/5 hover:text-brick-red" aria-label={t('community.delete')} title={t('community.delete')}>
               <Trash2 size={16} />
             </button>
           )}
+          <button onClick={() => setShowComments((v) => !v)} aria-expanded={showComments} className="flex items-center gap-1.5 rounded-full bg-black/5 px-3 py-1.5 text-sm font-semibold" aria-label={t('comments.title')}>
+            <MessageSquare size={16} /><span className="tabular-nums">{post.commentCount ?? 0}</span>
+          </button>
           <motion.button whileTap={{ scale: 0.8 }} onClick={like} className="flex items-center gap-1.5 rounded-full bg-black/5 px-3 py-1.5 text-sm font-semibold" aria-pressed={liked} aria-label={t('community.like')}>
             <motion.span key={String(liked)} initial={{ scale: 0.3 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 12 }}>
               <Heart size={16} className={clsx(liked && 'fill-brick-red text-brick-red')} />
@@ -146,6 +151,7 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
           </motion.button>
         </div>
         {post.caption && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-black/75">{post.caption}</p>}
+        {showComments && <div className="mt-4 border-t border-black/5 pt-4"><Comments type="post" id={post.id} compact /></div>}
       </div>
     </motion.article>
   )
@@ -234,7 +240,7 @@ export function Composer({ open, onClose, presetSet }: { open: boolean; onClose:
               {preview ? (
                 <img src={preview} alt="" className="max-h-[50vh] w-full rounded-3xl object-contain" />
               ) : (
-                <span className="flex flex-col items-center gap-2 p-6 text-center text-sm text-black/55">
+                <span className="flex flex-col items-center gap-2 p-6 text-center text-sm text-black/60">
                   <ImagePlus size={36} className="text-black/35" />
                   <b className="text-ink">{t('community.pick')}</b>
                   {t('community.pickHint')}

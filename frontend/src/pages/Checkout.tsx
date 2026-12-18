@@ -9,11 +9,13 @@ import type { Address, CheckoutResult, Quote } from '../lib/types'
 import { useShopConfig } from '../lib/queries'
 import { useRefreshMe } from '../lib/useMe'
 import { formatNumber, formatPrice } from '../lib/format'
-import { useCart } from '../store/cart'
+import { cartLines, useCart } from '../store/cart'
+import { PartSwatch } from '../components/Mosaic'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
 import { SetImage } from '../components/SetImage'
 import { useT, type MessageKey } from '../i18n'
+import { Seo } from '../components/Seo'
 
 const STEPS = ['checkout.stepDelivery', 'checkout.stepPayment', 'checkout.stepDone'] as const
 
@@ -64,7 +66,7 @@ export default function Checkout() {
     }
   }, [addresses.data])
 
-  const lines = items.map((i) => ({ setId: i.id, quantity: i.quantity }))
+  const lines = cartLines(items)
   const quote = useQuery({
     queryKey: ['quote', lines, promoCode, addr.deliveryMethod, usePoints, user?.id],
     queryFn: () => api<Quote>('/cart/quote', { method: 'POST', body: { items: lines, promoCode, deliveryMethod: addr.deliveryMethod, usePoints } }),
@@ -125,6 +127,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
+      <Seo title={t('seo.checkout')} noindex />
       <h1 className="font-display text-4xl font-black sm:text-5xl">{t('checkout.title')}</h1>
 
       <ol className="mt-8 flex max-w-lg items-center">
@@ -196,7 +199,7 @@ export default function Checkout() {
                         {active && <motion.span layoutId="delivery" className="absolute inset-0 rounded-3xl bg-brick-yellow/30" />}
                         <d.icon size={20} className="relative" />
                         <p className="relative mt-3 font-semibold">{t(d.label)}</p>
-                        <p className="relative text-sm text-black/50">{t(d.note)}</p>
+                        <p className="relative text-sm text-black/60">{t(d.note)}</p>
                       </button>
                     )
                   })}
@@ -214,7 +217,7 @@ export default function Checkout() {
               >
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-xl font-bold">{t('checkout.payByCard')}</h2>
-                  <button type="button" className="text-sm font-medium text-black/50 hover:text-ink" onClick={() => setStep(0)}>{t('checkout.back')}</button>
+                  <button type="button" className="text-sm font-medium text-black/60 hover:text-ink" onClick={() => setStep(0)}>{t('checkout.back')}</button>
                 </div>
                 {stripe ? (
                   <div className="space-y-4">
@@ -278,7 +281,7 @@ export default function Checkout() {
                     <input className="input font-mono" inputMode="numeric" value={card.cvc} onFocus={() => setFlipped(true)} onBlur={() => setFlipped(false)} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })} required minLength={3} />
                   </label>
                 </div>
-                <p className="rounded-2xl bg-black/5 px-4 py-3 text-xs text-black/55">
+                <p className="rounded-2xl bg-black/5 px-4 py-3 text-xs text-black/60">
                   {t('checkout.demo')}
                 </p>
                 <button className="btn-yellow w-full py-4 text-base" disabled={order.isPending}>
@@ -298,7 +301,7 @@ export default function Checkout() {
               {items.map((i) => (
                 <li key={i.id} className="flex items-center gap-3">
                   <div className="relative size-16 shrink-0 rounded-2xl bg-[#f6f3ec] p-1.5">
-                    <SetImage src={i.imageUrl} alt={i.name} className="h-full w-full" />
+                    {i.partId ? <PartSwatch color={i.colorHex ?? '#9ba19d'} className="h-full w-full" /> : <SetImage src={i.imageUrl} alt={i.name} className="h-full w-full" />}
                     <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">{i.quantity}</span>
                   </div>
                   <span className="flex-1 text-sm font-medium leading-snug">{i.name}</span>
@@ -322,7 +325,7 @@ export default function Checkout() {
                 <Sparkles size={18} className="shrink-0 text-amber-500" />
                 <span className="flex-1">
                   <b className="block">{t('checkout.usePoints', { count: formatNumber(q.pointsBalance) })}</b>
-                  <span className="text-black/55">{usePoints && q.pointsUsed > 0 ? t('checkout.pointsSaving', { amount: formatPrice(q.pointsDiscount) }) : t('checkout.pointsHint')}</span>
+                  <span className="text-black/60">{usePoints && q.pointsUsed > 0 ? t('checkout.pointsSaving', { amount: formatPrice(q.pointsDiscount) }) : t('checkout.pointsHint')}</span>
                 </span>
                 <span className={clsx('inline-block h-6 w-10 shrink-0 rounded-full p-0.5 transition', usePoints ? 'bg-ink' : 'bg-black/15')}>
                   <motion.span layout className={clsx('block size-5 rounded-full bg-white shadow', usePoints && 'ml-auto')} />
@@ -342,11 +345,11 @@ export default function Checkout() {
                   </motion.dd>
                 </div>
                 {q.pointsToEarn > 0 && (
-                  <p className="flex items-center gap-1.5 pt-1 text-xs text-black/55"><Sparkles size={13} className="text-amber-500" /> {t('checkout.pointsToEarn', { count: q.pointsToEarn })}</p>
+                  <p className="flex items-center gap-1.5 pt-1 text-xs text-black/60"><Sparkles size={13} className="text-amber-500" /> {t('checkout.pointsToEarn', { count: q.pointsToEarn })}</p>
                 )}
               </dl>
             )}
-            {q?.items.some((l) => l.quantity < (items.find((i) => i.id === l.setId)?.quantity ?? 0)) && (
+            {q?.items.some((l) => l.quantity < (items.find((i) => i.id === (l.partId ? -l.partId : l.setId))?.quantity ?? 0)) && (
               <p className="mt-3 rounded-2xl bg-amber-100 px-3 py-2 text-xs text-amber-800">{t('checkout.lowStock')} <Link to="/catalog" className="underline">{t('checkout.updateCart')}</Link>.</p>
             )}
           </div>

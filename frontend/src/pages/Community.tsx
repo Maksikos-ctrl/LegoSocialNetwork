@@ -12,6 +12,7 @@ import { Avatar } from '../components/Avatar'
 import { Composer, PostGrid } from '../components/Community'
 import { Empty } from '../components/Empty'
 import { useT } from '../i18n'
+import { Seo } from '../components/Seo'
 
 export default function Community() {
   const t = useT()
@@ -22,6 +23,7 @@ export default function Community() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
+      <Seo title={t('nav.community')} description={t('seo.community')} path="/community" />
       <div className="relative overflow-hidden rounded-[40px] bg-brick-blue p-8 text-snow sm:p-12">
         <div className="studs absolute inset-0 opacity-30 invert" />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative max-w-2xl">
@@ -75,9 +77,9 @@ export default function Community() {
                       <Avatar collector={c.collector} size={36} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{c.collector.name}</span>
-                        <span className="block text-xs text-black/45">@{c.collector.handle}</span>
+                        <span className="block text-xs text-black/60">@{c.collector.handle}</span>
                       </span>
-                      <span className="text-right text-xs text-black/55">
+                      <span className="text-right text-xs text-black/60">
                         <b className="block font-display text-sm text-ink">{formatNumber(c.sets)}</b>
                         {t('community.setsShort', { count: c.sets })}
                       </span>
@@ -86,7 +88,7 @@ export default function Community() {
                 ))}
               </ol>
             ) : (
-              <p className="mt-3 flex items-start gap-2 text-sm text-black/50"><Users size={16} className="mt-0.5 shrink-0" /> {t('community.topEmpty')}</p>
+              <p className="mt-3 flex items-start gap-2 text-sm text-black/60"><Users size={16} className="mt-0.5 shrink-0" /> {t('community.topEmpty')}</p>
             )}
           </div>
         </aside>

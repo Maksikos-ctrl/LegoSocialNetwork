@@ -91,9 +91,9 @@ export function SearchBox({ onDone, className, inputClassName }: { onDone?: () =
       <label className="relative block w-full">
         <span className="sr-only">{t('nav.search')}</span>
         {isFetching ? (
-          <LoaderCircle size={17} className="absolute left-4 top-1/2 -translate-y-1/2 animate-spin text-black/40" />
+          <LoaderCircle size={17} className="absolute left-4 top-1/2 -translate-y-1/2 animate-spin text-black/60" />
         ) : (
-          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40" />
+          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/60" />
         )}
         <input
           value={query}
@@ -121,24 +121,24 @@ export function SearchBox({ onDone, className, inputClassName }: { onDone?: () =
             transition={{ duration: 0.18 }}
             className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] min-w-[320px] overflow-y-auto rounded-3xl bg-white p-2 text-ink shadow-2xl shadow-black/15 ring-1 ring-black/5"
           >
-            {items.length === 0 && <p className="px-3 py-4 text-sm text-black/50">{t('search.nothing', { q })}</p>}
+            {items.length === 0 && <p className="px-3 py-4 text-sm text-black/60">{t('search.nothing', { q })}</p>}
 
-            {s.sets.length > 0 && <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-black/40">{t('search.sets')}</p>}
+            {s.sets.length > 0 && <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-black/60">{t('search.sets')}</p>}
             {s.sets.map((x) => (
               <button type="button" role="option" id={`${listId}-s${x.id}`} aria-selected={idx(`s${x.id}`) === active} key={x.id} onClick={() => go(`/sets/${x.slug}`)} className={optionClass(`s${x.id}`)}>
                 <span className="size-11 shrink-0 rounded-xl bg-[#f6f3ec] p-1"><SetImage src={x.imageUrl} alt="" color={x.theme.color} className="h-full w-full" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold"><Highlight text={x.name} q={q} /></span>
-                  <span className="flex items-center gap-1 text-xs text-black/45"><Hash size={11} /><Highlight text={x.setNumber.replace(/-1$/, '')} q={q} /> · {x.theme.name}</span>
+                  <span className="flex items-center gap-1 text-xs text-black/60"><Hash size={11} /><Highlight text={x.setNumber.replace(/-1$/, '')} q={q} /> · {x.theme.name}</span>
                 </span>
                 <span className="text-right text-sm font-semibold">
                   {formatPrice(x.price)}
-                  {x.oldPrice && <span className="block text-[11px] font-normal text-black/40 line-through">{formatPrice(x.oldPrice)}</span>}
+                  {x.oldPrice && <span className="block text-[11px] font-normal text-black/60 line-through">{formatPrice(x.oldPrice)}</span>}
                 </span>
               </button>
             ))}
 
-            {s.themes.length > 0 && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-black/40">{t('search.themes')}</p>}
+            {s.themes.length > 0 && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-black/60">{t('search.themes')}</p>}
             <div className="flex flex-wrap gap-1 px-1">
               {s.themes.map((x) => (
                 <button type="button" role="option" id={`${listId}-t${x.slug}`} aria-selected={idx(`t${x.slug}`) === active} key={x.slug} onClick={() => go(`/catalog?theme=${x.slug}`)} className={clsx(optionClass(`t${x.slug}`), 'w-auto py-1.5 text-sm font-medium')}>
@@ -147,12 +147,12 @@ export function SearchBox({ onDone, className, inputClassName }: { onDone?: () =
               ))}
             </div>
 
-            {s.collectors.length > 0 && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-black/40">{t('search.collectors')}</p>}
+            {s.collectors.length > 0 && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-black/60">{t('search.collectors')}</p>}
             {s.collectors.map((x) => (
               <button type="button" role="option" id={`${listId}-c${x.handle}`} aria-selected={idx(`c${x.handle}`) === active} key={x.handle} onClick={() => go(`/u/${x.handle}`)} className={optionClass(`c${x.handle}`)}>
                 <Avatar collector={x} size={32} />
                 <span className="text-sm font-semibold">{x.name}</span>
-                <span className="text-xs text-black/45">@{x.handle}</span>
+                <span className="text-xs text-black/60">@{x.handle}</span>
               </button>
             ))}
 

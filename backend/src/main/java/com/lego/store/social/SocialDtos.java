@@ -31,7 +31,7 @@ public final class SocialDtos {
     public record TopCollector(CollectorRef collector, long sets, long followers) {}
 
     public record PostView(Long id, CollectorRef author, SetRef set, String caption, String image,
-                           int likeCount, boolean likedByMe, boolean mine, Instant createdAt) {}
+                           int likeCount, long commentCount, boolean likedByMe, boolean mine, Instant createdAt) {}
 
     public record LikeResult(int likeCount, boolean likedByMe) {}
 

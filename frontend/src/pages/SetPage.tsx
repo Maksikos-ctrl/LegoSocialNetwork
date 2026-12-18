@@ -10,7 +10,7 @@ import { useRefreshMe } from '../lib/useMe'
 import { useCompare, MAX_COMPARE } from '../store/compare'
 import { Composer, PostGrid } from '../components/Community'
 import type { Page, Review, SetCard as SetCardType } from '../lib/types'
-import { formatDate, formatNumber } from '../lib/format'
+import { formatDate, formatNumber, formatPrice } from '../lib/format'
 import { useRecent } from '../store/recent'
 import { SetImage } from '../components/SetImage'
 import { Price } from '../components/Price'
@@ -24,6 +24,9 @@ import { useWishlist } from '../store/wishlist'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
 import { useT } from '../i18n'
+import { Seo, siteUrl } from '../components/Seo'
+import { MocCardView } from '../components/MocCard'
+import type { MocCard } from '../lib/types'
 
 export default function SetPage() {
   const t = useT()
@@ -43,7 +46,6 @@ export default function SetPage() {
   useEffect(() => {
     if (data) {
       pushRecent(data.set)
-      document.title = `${data.set.name} · BrickHouse`
     }
   }, [data, pushRecent])
 
@@ -89,7 +91,7 @@ export default function SetPage() {
   return (
     <div className="pt-28">
       <div className="mx-auto max-w-7xl px-6">
-        <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-black/50 hover:text-ink">
+        <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-black/60 hover:text-ink">
           <ArrowLeft size={16} /> {t('nav.catalog')}
         </Link>
 
@@ -127,10 +129,10 @@ export default function SetPage() {
 
           <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}>
             <Item>
-              <Link to={`/catalog?theme=${set.theme.slug}`} className="chip py-1.5 text-sm text-white" style={{ background: set.theme.color }}>
+              <Link to={`/catalog?theme=${set.theme.slug}`} className="chip py-1.5 text-sm" style={{ background: set.theme.color, color: inkOn(set.theme.color) }}>
                 {set.theme.name}
               </Link>
-              <span className="ml-3 text-sm text-black/40">{t('set.item', { number: set.setNumber.replace(/-1$/, '') })}</span>
+              <span className="ml-3 text-sm text-black/60">{t('set.item', { number: set.setNumber.replace(/-1$/, '') })}</span>
             </Item>
             <Item>
               <h1 className="mt-4 font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">{set.name}</h1>
@@ -146,7 +148,7 @@ export default function SetPage() {
             </Item>
             <Item>
               <div className="mt-8"><Price price={set.price} oldPrice={set.oldPrice} size="lg" /></div>
-              <p className={clsx('mt-2 text-sm font-medium', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
+              <p className={clsx('mt-2 text-sm font-medium', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-700' : 'text-black/60')}>
                 {set.stock > 5 ? t('set.inStockShip') : set.stock > 0 ? t('set.onlyLeft', { count: set.stock }) : t('common.outOfStock')}
               </p>
             </Item>
@@ -197,9 +199,9 @@ export default function SetPage() {
               <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {specs.map((s) => (
                   <div key={s.label} className="rounded-3xl bg-white p-4 ring-1 ring-black/5">
-                    <s.icon size={18} className="text-black/40" />
+                    <s.icon size={18} className="text-black/60" />
                     <dd className="mt-2 font-display text-xl font-bold">{s.value}</dd>
-                    <dt className="text-xs text-black/50">{s.label}</dt>
+                    <dt className="text-xs text-black/60">{s.label}</dt>
                   </div>
                 ))}
               </dl>
@@ -218,9 +220,40 @@ export default function SetPage() {
         </div>
       </div>
 
+      <Seo
+        title={set.name}
+        description={`${set.setNumber} · ${set.theme.name} · ${formatNumber(set.pieces)} pcs. ${data.description}`.slice(0, 158)}
+        image={set.imageUrl}
+        path={`/sets/${set.slug}`}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: set.name,
+          sku: set.setNumber,
+          mpn: set.setNumber,
+          brand: { '@type': 'Brand', name: 'LEGO' },
+          category: set.theme.name,
+          image: set.imageUrl ?? undefined,
+          description: data.description,
+          ...(set.reviewCount > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: set.rating, reviewCount: set.reviewCount } } : {}),
+          offers: {
+            '@type': 'Offer',
+            url: `${siteUrl()}/sets/${set.slug}`,
+            priceCurrency: 'EUR',
+            price: set.price,
+            availability: set.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+          },
+        }}
+      />
+
+      <UsedOffers setId={set.id} slug={set.slug} />
+
       <Reviews slug={set.slug} />
 
       <SetPhotos set={set} />
+
+      <AlternateBuilds set={set} />
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pt-24">
@@ -312,7 +345,7 @@ function Reviews({ slug }: { slug: string }) {
               <textarea className="input min-h-28" placeholder={t('reviews.bodyPh')} value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
               <div className="flex flex-wrap items-center gap-3">
                 <button className="btn-yellow" disabled={mutation.isPending}>{t('reviews.post')}</button>
-                <span className="flex items-center gap-1.5 text-sm text-black/55"><Sparkles size={15} className="text-amber-500" /> {t('reviews.pointsHint', { count: reviewBonus })}</span>
+                <span className="flex items-center gap-1.5 text-sm text-black/60"><Sparkles size={15} className="text-amber-500" /> {t('reviews.pointsHint', { count: reviewBonus })}</span>
               </div>
             </div>
           </motion.form>
@@ -330,7 +363,7 @@ function Reviews({ slug }: { slug: string }) {
           >
             <div className="flex items-center justify-between">
               <Stars value={r.rating} />
-              <span className="text-xs text-black/40">{formatDate(r.createdAt)}</span>
+              <span className="text-xs text-black/60">{formatDate(r.createdAt)}</span>
             </div>
             <h3 className="mt-3 font-display font-bold">{r.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-black/65">{r.body}</p>
@@ -387,8 +420,60 @@ function SetPhotos({ set }: { set: SetCardType }) {
           )
         }
       />
-      <PostGrid filter={{ set: set.slug }} empty={<p className="rounded-[28px] bg-white p-8 text-center text-black/55 ring-1 ring-black/5">{t('set.noPhotos')}</p>} />
+      <PostGrid filter={{ set: set.slug }} empty={<p className="rounded-[28px] bg-white p-8 text-center text-black/60 ring-1 ring-black/5">{t('set.noPhotos')}</p>} />
       <Composer open={composing} onClose={() => setComposing(false)} presetSet={set} />
     </section>
   )
+}
+
+function UsedOffers({ setId, slug }: { setId: number; slug: string }) {
+  const t = useT()
+  const { data } = useQuery({ queryKey: ['set-offers', setId], queryFn: () => api<{ count: number; from: number | null }>(`/market/offers/${setId}`) })
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-16">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white p-6 ring-1 ring-black/5">
+        <div>
+          <p className="font-display text-lg font-black">{t('market.onSetTitle')}</p>
+          <p className="text-sm text-black/60">
+            {data && data.count > 0 && data.from != null
+              ? t('market.onSetOffers', { count: data.count, price: formatPrice(data.from) })
+              : t('market.onSetNone')}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {data && data.count > 0 && <Link to={`/market?set=${slug}`} className="btn-primary">{t('market.onSetSee')}</Link>}
+          <Link to={`/market/sell?set=${slug}`} className="btn-ghost">{t('market.sellYours')}</Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function AlternateBuilds({ set }: { set: SetCardType }) {
+  const t = useT()
+  const { data } = useQuery({ queryKey: ['set-mocs', set.id], queryFn: () => api<MocCard[]>(`/sets/${set.id}/mocs`) })
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-24">
+      <SectionTitle
+        eyebrow={t('moc.eyebrow')}
+        title={t('moc.alternates')}
+        action={<Link to={`/mocs/new?base=${set.slug}`} className="btn-ghost">{t('moc.shareYours')}</Link>}
+      />
+      {data && data.length > 0 ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {data.map((m, i) => <MocCardView key={m.id} moc={m} index={i} />)}
+        </div>
+      ) : (
+        <p className="rounded-[28px] bg-white p-8 text-center text-black/60 ring-1 ring-black/5">{t('moc.noAlternates')}</p>
+      )}
+    </section>
+  )
+}
+
+/** Dark or white text, whichever reads better on a theme colour. */
+function inkOn(hex: string) {
+  const n = parseInt(hex.replace('#', ''), 16)
+  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return l > 0.18 ? '#14110f' : '#ffffff'
 }

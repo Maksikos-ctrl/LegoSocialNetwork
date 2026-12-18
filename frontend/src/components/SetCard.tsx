@@ -100,7 +100,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
         </div>
 
         <div className="flex flex-1 flex-col gap-2 p-5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-black/45">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-black/60">
             <span className="flex items-center gap-1.5">
               <span className="size-2 rounded-full" style={{ background: set.theme.color }} />
               {set.theme.name}
@@ -108,7 +108,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
             <span>#{set.setNumber.replace(/-1$/, '')}</span>
           </div>
           <h3 className="font-display text-[15px] font-semibold leading-snug">{set.name}</h3>
-          <div className="flex items-center gap-3 text-xs text-black/50">
+          <div className="flex items-center gap-3 text-xs text-black/60">
             <span className="flex items-center gap-1"><Puzzle size={13} /> {formatNumber(set.pieces)}</span>
             <span>{set.ageMin}+</span>
             {set.reviewCount > 0 && (
@@ -118,7 +118,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
           <div className="mt-auto flex items-end justify-between pt-3">
             <div>
               <Price price={set.price} oldPrice={set.oldPrice} />
-              <span className={clsx('text-xs', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
+              <span className={clsx('text-xs', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-700' : 'text-black/60')}>
                 {set.stock > 5 ? t('common.inStock') : set.stock > 0 ? t('common.onlyLeft', { count: set.stock }) : t('common.outOfStock')}
               </span>
             </div>

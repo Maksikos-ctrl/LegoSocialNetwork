@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Gift, KeyRound, LogOut, MapPin, Package, Pencil, Plus, RotateCcw, Sparkles, Star, Trash2, User as UserIcon, X } from 'lucide-react'
+import { Gift, Handshake, KeyRound, LayoutDashboard, MessageCircle, LogOut, MapPin, Package, Pencil, Plus, RotateCcw, Sparkles, Star, Trash2, User as UserIcon, X } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError } from '../lib/api'
 import type { Address, Order, Points, PointsReason, User } from '../lib/types'
@@ -14,6 +14,7 @@ import { SetImage } from '../components/SetImage'
 import { Empty } from '../components/Empty'
 import { Avatar } from '../components/Avatar'
 import { StatusBadge, useReorder } from './OrderPage'
+import { Seo } from '../components/Seo'
 
 const TABS = [
   { id: 'orders', label: 'account.tabOrders', icon: Package },
@@ -39,18 +40,24 @@ export default function Account() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 pt-32">
+      <Seo title={t('nav.account')} noindex />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-5">
           <Avatar collector={{ name: user.firstName, avatarColor: user.avatarColor }} size={72} />
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/40">{t('account.eyebrow')}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/60">{t('account.eyebrow')}</p>
             <h1 className="font-display text-3xl font-black sm:text-4xl">{t('account.hi', { name: user.firstName })}</h1>
-            <Link to={`/u/${user.handle}`} className="text-sm text-black/50 hover:text-ink hover:underline">@{user.handle} · {t('account.publicProfile')}</Link>
+            <Link to={`/u/${user.handle}`} className="text-sm text-black/60 hover:text-ink hover:underline">@{user.handle} · {t('account.publicProfile')}</Link>
           </div>
         </div>
-        <button className="btn-ghost" onClick={() => { logout(); navigate('/') }}>
-          <LogOut size={16} /> {t('account.signOut')}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {user.role === 'ADMIN' && <Link to="/admin" className="btn-yellow"><LayoutDashboard size={16} /> {t('admin.title')}</Link>}
+          <Link to="/market/deals" className="btn-ghost"><Handshake size={16} /> {t('market.myDeals')}</Link>
+          <Link to="/messages" className="btn-ghost"><MessageCircle size={16} /> {t('chat.title')}</Link>
+          <button className="btn-ghost" onClick={() => { logout(); navigate('/') }}>
+            <LogOut size={16} /> {t('account.signOut')}
+          </button>
+        </div>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-4">
@@ -114,11 +121,11 @@ function OrdersTab({ orders }: { orders?: Order[] }) {
             <span className="grid size-12 place-items-center rounded-2xl bg-black/5"><Package size={20} /></span>
             <div className="min-w-[140px]">
               <p className="font-display font-bold">{o.number}</p>
-              <p className="text-sm text-black/50">{formatDate(o.createdAt)}</p>
+              <p className="text-sm text-black/60">{formatDate(o.createdAt)}</p>
             </div>
             <div className="flex -space-x-3">
               {o.items.slice(0, 4).map((it) => (
-                <div key={it.slug} className="size-12 rounded-xl bg-[#f6f3ec] p-1 ring-2 ring-white">
+                <div key={`${it.slug}-${it.setNumber}`} className="size-12 rounded-xl bg-[#f6f3ec] p-1 ring-2 ring-white">
                   <SetImage src={it.imageUrl} alt={it.name} className="h-full w-full" />
                 </div>
               ))}
@@ -168,7 +175,7 @@ function PointsTab() {
       <div className="rounded-[32px] bg-white p-6 ring-1 ring-black/5">
         <h3 className="font-display text-lg font-bold">{t('points.history')}</h3>
         {data.history.length === 0 ? (
-          <p className="mt-4 text-sm text-black/50">{t('points.noHistory')}</p>
+          <p className="mt-4 text-sm text-black/60">{t('points.noHistory')}</p>
         ) : (
           <ul className="mt-4 divide-y divide-black/5">
             {data.history.map((h, i) => {
@@ -178,7 +185,7 @@ function PointsTab() {
                   <span className="grid size-9 place-items-center rounded-xl bg-black/5"><Icon size={16} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{t(REASONS[h.reason])}</span>
-                    <span className="block truncate text-xs text-black/45">{[h.reference, formatDate(h.createdAt)].filter(Boolean).join(' · ')}</span>
+                    <span className="block truncate text-xs text-black/60">{[h.reference, formatDate(h.createdAt)].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span className={clsx('font-display font-bold tabular-nums', h.amount > 0 ? 'text-brick-green' : 'text-brick-red')}>
                     {h.amount > 0 ? '+' : '−'}{formatNumber(Math.abs(h.amount))}
@@ -242,9 +249,9 @@ function ProfileTab({ user }: { user: User }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {field('firstName', t('auth.firstName'))}
         {field('lastName', t('auth.lastName'))}
-        <div className="sm:col-span-2">{field('handle', t('account.handle'), <span className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40">@</span>)}</div>
+        <div className="sm:col-span-2">{field('handle', t('account.handle'), <span className="absolute left-4 top-1/2 -translate-y-1/2 text-black/60">@</span>)}</div>
         <label className="block sm:col-span-2">
-          <span className="mb-1.5 flex justify-between text-sm font-medium">{t('account.bio')} <span className="text-black/40">{form.bio.length}/300</span></span>
+          <span className="mb-1.5 flex justify-between text-sm font-medium">{t('account.bio')} <span className="text-black/60">{form.bio.length}/300</span></span>
           <textarea className="input min-h-24" maxLength={300} placeholder={t('account.bioPh')} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
         </label>
         <label className="block sm:col-span-2">
@@ -309,12 +316,12 @@ function AddressesTab() {
           ))}
         </AnimatePresence>
         {!editing && data.length < 10 && (
-          <button onClick={() => setEditing({ id: null, form: { ...EMPTY_ADDRESS } })} className="grid min-h-40 place-items-center rounded-[28px] border-2 border-dashed border-black/10 text-sm font-semibold text-black/50 transition hover:border-black/25 hover:text-ink">
+          <button onClick={() => setEditing({ id: null, form: { ...EMPTY_ADDRESS } })} className="grid min-h-40 place-items-center rounded-[28px] border-2 border-dashed border-black/10 text-sm font-semibold text-black/60 transition hover:border-black/25 hover:text-ink">
             <span className="flex flex-col items-center gap-2"><Plus size={24} /> {t('account.addAddress')}</span>
           </button>
         )}
       </div>
-      {data.length === 0 && !editing && <p className="text-sm text-black/50">{t('account.noAddresses')}</p>}
+      {data.length === 0 && !editing && <p className="text-sm text-black/60">{t('account.noAddresses')}</p>}
       <AnimatePresence>
         {editing && (
           <motion.form initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} onSubmit={(e) => { e.preventDefault(); save.mutate() }} className="overflow-hidden">
@@ -359,7 +366,7 @@ function SecurityTab() {
   })
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate() }} className="max-w-lg space-y-4 rounded-[32px] bg-white p-6 ring-1 ring-black/5 sm:p-8">
-      <p className="text-sm text-black/55">{t('account.signedInAs', { email: user.email })}</p>
+      <p className="text-sm text-black/60">{t('account.signedInAs', { email: user.email })}</p>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">{t('account.currentPassword')}</span>
         <input type="password" autoComplete="current-password" className="input" value={form.currentPassword} onChange={(e) => setForm({ ...form, currentPassword: e.target.value })} required />

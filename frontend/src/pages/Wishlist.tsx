@@ -13,6 +13,7 @@ import { Price } from '../components/Price'
 import { Empty } from '../components/Empty'
 import { useAddToCart } from '../components/useAddToCart'
 import { useT } from '../i18n'
+import { Seo } from '../components/Seo'
 
 export default function Wishlist() {
   const t = useT()
@@ -33,6 +34,7 @@ export default function Wishlist() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 pt-32">
+      <Seo title={t('nav.wishlist')} noindex />
       <h1 className="font-display text-5xl font-black tracking-tight">{t('wishlist.title')}</h1>
       {items.length > 0 && (
         <div className={clsx('mt-6 flex flex-wrap items-center gap-3 rounded-3xl p-4 text-sm', user ? 'bg-brick-green/10' : 'bg-brick-yellow/30')}>
@@ -62,7 +64,7 @@ export default function Wishlist() {
                     <SetImage src={s.imageUrl} alt={s.name} color={s.theme.color} className="h-full w-full" />
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-black/45">{s.theme.name} · #{s.setNumber.replace(/-1$/, '')}</p>
+                    <p className="text-xs text-black/60">{s.theme.name} · #{s.setNumber.replace(/-1$/, '')}</p>
                     <Link to={`/sets/${s.slug}`} className="font-display font-semibold leading-snug hover:underline">{s.name}</Link>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <Price price={s.price} oldPrice={s.oldPrice} />
@@ -82,7 +84,7 @@ export default function Wishlist() {
                     <button disabled={s.stock <= 0} onClick={(e) => addToCart(s, e.currentTarget)} className="btn-yellow px-4 py-2.5 text-sm">
                       <ShoppingBag size={16} /> <span className="hidden sm:inline">{t('common.addToCart')}</span>
                     </button>
-                    <button onClick={() => toggle(s)} className="grid size-10 place-items-center rounded-full text-black/45 transition hover:bg-black/5 hover:text-brick-red" aria-label={t('common.removeFromWishlist')}>
+                    <button onClick={() => toggle(s)} className="grid size-10 place-items-center rounded-full text-black/60 transition hover:bg-black/5 hover:text-brick-red" aria-label={t('common.removeFromWishlist')}>
                       <X size={18} />
                     </button>
                   </div>
@@ -98,7 +100,7 @@ export default function Wishlist() {
 
 function AlertChip({ on, onClick, icon, label }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
   return (
-    <button onClick={onClick} aria-pressed={on} className={clsx('chip py-1.5 ring-1 transition', on ? 'bg-ink text-white ring-ink' : 'bg-transparent text-black/50 ring-black/15 hover:ring-black/30')}>
+    <button onClick={onClick} aria-pressed={on} className={clsx('chip py-1.5 ring-1 transition', on ? 'bg-ink text-white ring-ink' : 'bg-transparent text-black/60 ring-black/15 hover:ring-black/30')}>
       {icon} {label}
       <span className={clsx('ml-1 inline-block h-3.5 w-6 rounded-full p-0.5 transition', on ? 'bg-brick-yellow' : 'bg-black/15')}>
         <motion.span layout className={clsx('block size-2.5 rounded-full bg-white', on && 'ml-auto')} />

@@ -17,7 +17,7 @@ export function Empty({ title, text, action }: { title: string; text?: string; a
         </motion.div>
       </div>
       <h2 className="font-display text-2xl font-bold">{title}</h2>
-      {text && <p className="mt-2 max-w-md text-black/55">{text}</p>}
+      {text && <p className="mt-2 max-w-md text-black/60">{text}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   )

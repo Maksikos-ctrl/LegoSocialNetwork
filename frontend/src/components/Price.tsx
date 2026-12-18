@@ -9,7 +9,7 @@ export function Price({ price, oldPrice, size = 'md' }: { price: number; oldPric
       <span className={clsx('font-display font-bold tracking-tight', size === 'lg' ? 'text-3xl' : 'text-lg', oldPrice && 'text-brick-red')}>
         {formatPrice(price)}
       </span>
-      {oldPrice ? <span className="text-sm text-black/40 line-through">{formatPrice(oldPrice)}</span> : null}
+      {oldPrice ? <span className="text-sm text-black/60 line-through">{formatPrice(oldPrice)}</span> : null}
     </div>
   )
 }
