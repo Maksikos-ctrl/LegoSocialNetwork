@@ -38,8 +38,8 @@ public class ReviewController {
 
     public record ReviewRequest(
             @Min(1) @Max(5) int rating,
-            @NotBlank(message = "Добавьте заголовок") @Size(max = 120) String title,
-            @NotBlank(message = "Напишите пару слов") @Size(max = 2000) String body
+            @NotBlank(message = "Please add a title") @Size(max = 120) String title,
+            @NotBlank(message = "Please write a few words") @Size(max = 2000) String body
     ) {}
 
     @GetMapping
@@ -47,7 +47,7 @@ public class ReviewController {
     public PageResponse<ReviewView> list(@PathVariable String slug,
                                          @RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "6") int size) {
-        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Набор не найден"));
+        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Set not found"));
         return PageResponse.of(
                 reviews.findBySetIdOrderByCreatedAtDesc(set.getId(), PageRequest.of(page, Math.clamp(size, 1, 30))),
                 ReviewView::of);
@@ -59,9 +59,9 @@ public class ReviewController {
     public ReviewView create(@PathVariable String slug,
                              @Valid @RequestBody ReviewRequest req,
                              @AuthenticationPrincipal User user) {
-        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Набор не найден"));
+        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Set not found"));
         if (reviews.existsBySetIdAndAuthorId(set.getId(), user.getId())) {
-            throw new BusinessException("Вы уже оставили отзыв на этот набор");
+            throw new BusinessException("You have already reviewed this set");
         }
         var review = reviews.save(Review.builder()
                 .set(set).author(user).authorName(user.getFirstName())

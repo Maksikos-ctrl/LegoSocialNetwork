@@ -47,22 +47,22 @@ export default function SetPage() {
     )
   }
   if (isError || !data) {
-    return <div className="pt-32"><Empty title="Набор не найден" text="Возможно, он снят с продажи." action={<Link to="/catalog" className="btn-primary">В каталог</Link>} /></div>
+    return <div className="pt-32"><Empty title="Set not found" text="It may have been discontinued." action={<Link to="/catalog" className="btn-primary">Browse the catalog</Link>} /></div>
   }
 
   const { set, description, related } = data
   const specs = [
-    { icon: Puzzle, label: 'Деталей', value: formatNumber(set.pieces) },
-    { icon: Users, label: 'Минифигурок', value: set.minifigs || '—' },
-    { icon: Baby, label: 'Возраст', value: `${set.ageMin}+` },
-    { icon: Calendar, label: 'Год выпуска', value: set.releaseYear },
+    { icon: Puzzle, label: 'Pieces', value: formatNumber(set.pieces) },
+    { icon: Users, label: 'Minifigures', value: set.minifigs || '—' },
+    { icon: Baby, label: 'Age', value: `${set.ageMin}+` },
+    { icon: Calendar, label: 'Released', value: set.releaseYear },
   ]
 
   return (
     <div className="pt-28">
       <div className="mx-auto max-w-7xl px-6">
         <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-black/50 hover:text-ink">
-          <ArrowLeft size={16} /> Каталог
+          <ArrowLeft size={16} /> Catalog
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
@@ -92,8 +92,8 @@ export default function SetPage() {
             </motion.div>
             <div className="absolute left-5 top-5 flex gap-2">
               {set.discountPercent > 0 && <span className="chip bg-brick-red py-1.5 text-sm text-white">−{set.discountPercent}%</span>}
-              {set.isNew && <span className="chip bg-brick-yellow py-1.5 text-sm">Новинка</span>}
-              {set.exclusive && <span className="chip bg-ink py-1.5 text-sm text-white">Эксклюзив</span>}
+              {set.isNew && <span className="chip bg-brick-yellow py-1.5 text-sm">New</span>}
+              {set.exclusive && <span className="chip bg-ink py-1.5 text-sm text-white">Exclusive</span>}
             </div>
           </motion.div>
 
@@ -102,7 +102,7 @@ export default function SetPage() {
               <Link to={`/catalog?theme=${set.theme.slug}`} className="chip py-1.5 text-sm text-white" style={{ background: set.theme.color }}>
                 {set.theme.name}
               </Link>
-              <span className="ml-3 text-sm text-black/40">Артикул {set.setNumber.replace(/-1$/, '')}</span>
+              <span className="ml-3 text-sm text-black/40">Item {set.setNumber.replace(/-1$/, '')}</span>
             </Item>
             <Item>
               <h1 className="mt-4 font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">{set.name}</h1>
@@ -110,16 +110,16 @@ export default function SetPage() {
             <Item>
               <a href="#reviews" className="mt-4 inline-flex items-center gap-2 text-sm text-black/60">
                 {set.reviewCount > 0 ? (
-                  <><Stars value={set.rating} /> <b className="text-ink">{set.rating.toFixed(1)}</b> · {set.reviewCount} {plural(set.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</>
+                  <><Stars value={set.rating} /> <b className="text-ink">{set.rating.toFixed(1)}</b> · {set.reviewCount} {plural(set.reviewCount, 'review', 'reviews')}</>
                 ) : (
-                  <><Star size={14} /> Оставьте первый отзыв</>
+                  <><Star size={14} /> Be the first to review</>
                 )}
               </a>
             </Item>
             <Item>
               <div className="mt-8"><Price price={set.price} oldPrice={set.oldPrice} size="lg" /></div>
               <p className={clsx('mt-2 text-sm font-medium', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
-                {set.stock > 5 ? '● В наличии, отправим завтра' : set.stock > 0 ? `● Осталось всего ${set.stock} шт.` : 'Нет в наличии'}
+                {set.stock > 5 ? '● In stock, ships tomorrow' : set.stock > 0 ? `● Only ${set.stock} left` : 'Out of stock'}
               </p>
             </Item>
             <Item>
@@ -131,13 +131,13 @@ export default function SetPage() {
                   onClick={() => addToCart(set, imgRef.current, qty)}
                   className="btn-yellow flex-1 py-4 text-base"
                 >
-                  <ShoppingBag size={18} /> В корзину
+                  <ShoppingBag size={18} /> Add to cart
                 </motion.button>
                 <motion.button
                   whileTap={{ scale: 0.85 }}
                   onClick={() => toggleWish(set)}
                   className="grid size-14 place-items-center rounded-full bg-white ring-1 ring-black/10"
-                  aria-label="В избранное"
+                  aria-label="Add to wishlist"
                 >
                   <Heart className={liked ? 'fill-brick-red text-brick-red' : ''} />
                 </motion.button>
@@ -155,13 +155,13 @@ export default function SetPage() {
               </dl>
             </Item>
             <Item>
-              <h2 className="mt-10 font-display text-lg font-bold">О наборе</h2>
+              <h2 className="mt-10 font-display text-lg font-bold">About this set</h2>
               <p className="mt-3 leading-relaxed text-black/70">{description}</p>
             </Item>
             <Item>
               <div className="mt-8 space-y-3 rounded-3xl bg-white p-5 text-sm ring-1 ring-black/5">
-                <p className="flex items-center gap-3"><Truck size={18} /> Бесплатная доставка от 99 €, иначе 4,99 €</p>
-                <p className="flex items-center gap-3"><ShieldCheck size={18} /> Оригинальный набор, 30 дней на возврат</p>
+                <p className="flex items-center gap-3"><Truck size={18} /> Free delivery over €99, otherwise €4.99</p>
+                <p className="flex items-center gap-3"><ShieldCheck size={18} /> Genuine set, 30-day returns</p>
               </div>
             </Item>
           </motion.div>
@@ -172,7 +172,7 @@ export default function SetPage() {
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pt-24">
-          <SectionTitle eyebrow={set.theme.name} title="Из той же серии" />
+          <SectionTitle eyebrow={set.theme.name} title="More from this theme" />
           <div className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-6 [scrollbar-width:none]">
             {related.map((s, i) => (
               <div key={s.id} className="w-[280px] shrink-0 snap-start">
@@ -212,26 +212,26 @@ function Reviews({ slug }: { slug: string }) {
   const mutation = useMutation({
     mutationFn: () => api<Review>(`/sets/${slug}/reviews`, { method: 'POST', body: { rating, title, body } }),
     onSuccess: () => {
-      toast('Спасибо за отзыв!')
+      toast('Thanks for your review!')
       setOpen(false)
       setTitle('')
       setBody('')
       qc.invalidateQueries({ queryKey: ['reviews', slug] })
       qc.invalidateQueries({ queryKey: ['set', slug] })
     },
-    onError: (e) => toast(e instanceof ApiError ? e.message : 'Ошибка', 'error'),
+    onError: (e) => toast(e instanceof ApiError ? e.message : 'Error', 'error'),
   })
 
   return (
     <section id="reviews" className="mx-auto max-w-7xl scroll-mt-28 px-6 pt-24">
       <SectionTitle
-        eyebrow="Отзывы"
-        title={data?.totalElements ? `${data.totalElements} ${plural(data.totalElements, 'отзыв', 'отзыва', 'отзывов')}` : 'Отзывов пока нет'}
+        eyebrow="Reviews"
+        title={data?.totalElements ? `${data.totalElements} ${plural(data.totalElements, 'review', 'reviews')}` : 'No reviews yet'}
         action={
           user ? (
-            <button className="btn-primary" onClick={() => setOpen((v) => !v)}>{open ? 'Отмена' : 'Написать отзыв'}</button>
+            <button className="btn-primary" onClick={() => setOpen((v) => !v)}>{open ? 'Cancel' : 'Write a review'}</button>
           ) : (
-            <Link to="/login" state={{ from: `/sets/${slug}` }} className="btn-ghost">Войдите, чтобы оставить отзыв</Link>
+            <Link to="/login" state={{ from: `/sets/${slug}` }} className="btn-ghost">Sign in to write a review</Link>
           )
         }
       />
@@ -247,14 +247,14 @@ function Reviews({ slug }: { slug: string }) {
             <div className="space-y-4 rounded-[28px] bg-white p-6 ring-1 ring-black/5">
               <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <motion.button type="button" key={i} whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.9 }} onMouseEnter={() => setHover(i)} onClick={() => setRating(i)} aria-label={`${i} из 5`}>
+                  <motion.button type="button" key={i} whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.9 }} onMouseEnter={() => setHover(i)} onClick={() => setRating(i)} aria-label={`${i} of 5`}>
                     <Star size={32} className={(hover || rating) >= i ? 'fill-amber-400 text-amber-400' : 'text-black/15'} />
                   </motion.button>
                 ))}
               </div>
-              <input className="input" placeholder="Заголовок" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
-              <textarea className="input min-h-28" placeholder="Как вам набор?" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
-              <button className="btn-yellow" disabled={mutation.isPending}>Опубликовать</button>
+              <input className="input" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
+              <textarea className="input min-h-28" placeholder="What did you think of this set?" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
+              <button className="btn-yellow" disabled={mutation.isPending}>Post review</button>
             </div>
           </motion.form>
         )}

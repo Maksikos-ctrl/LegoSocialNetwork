@@ -37,7 +37,7 @@ export function CartDrawer() {
           />
           <motion.aside
             role="dialog"
-            aria-label="Корзина"
+            aria-label="Cart"
             className="fixed bottom-0 right-0 top-0 z-[71] flex w-full max-w-md flex-col bg-paper shadow-2xl sm:m-3 sm:rounded-[32px]"
             initial={{ x: '110%' }}
             animate={{ x: 0 }}
@@ -45,8 +45,8 @@ export function CartDrawer() {
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
             <div className="flex items-center justify-between p-6 pb-4">
-              <h2 className="font-display text-2xl font-bold">Корзина</h2>
-              <button onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-black/5 hover:bg-black/10" aria-label="Закрыть">
+              <h2 className="font-display text-2xl font-bold">Cart</h2>
+              <button onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-black/5 hover:bg-black/10" aria-label="Close">
                 <X size={20} />
               </button>
             </div>
@@ -56,9 +56,9 @@ export function CartDrawer() {
                 <p className="flex items-center gap-2 text-sm">
                   <Truck size={16} />
                   {progress >= 1 ? (
-                    <b>Доставка бесплатно!</b>
+                    <b>You get free delivery!</b>
                   ) : (
-                    <span>До бесплатной доставки <b>{formatPrice(FREE_SHIPPING - subtotal)}</b></span>
+                    <span><b>{formatPrice(FREE_SHIPPING - subtotal)}</b> away from free delivery</span>
                   )}
                 </p>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/5">
@@ -73,10 +73,10 @@ export function CartDrawer() {
                   <motion.div animate={{ rotate: [0, -10, 10, 0] }} transition={{ repeat: Infinity, duration: 2.5 }}>
                     <ShoppingBag size={56} className="text-black/20" />
                   </motion.div>
-                  <p className="mt-4 font-display text-lg font-semibold">Пока пусто</p>
-                  <p className="mt-1 text-sm text-black/50">Самое время что-нибудь собрать</p>
+                  <p className="mt-4 font-display text-lg font-semibold">Your cart is empty</p>
+                  <p className="mt-1 text-sm text-black/50">Time to build something</p>
                   <button className="btn-yellow mt-6" onClick={() => { setOpen(false); navigate('/catalog') }}>
-                    В каталог
+                    Browse the catalog
                   </button>
                 </div>
               ) : (
@@ -99,7 +99,7 @@ export function CartDrawer() {
                             <Link to={`/sets/${item.slug}`} onClick={() => setOpen(false)} className="line-clamp-2 text-sm font-semibold leading-snug">
                               {item.name}
                             </Link>
-                            <button onClick={() => remove(item.id)} className="text-black/30 transition hover:text-brick-red" aria-label="Удалить">
+                            <button onClick={() => remove(item.id)} className="text-black/30 transition hover:text-brick-red" aria-label="Remove">
                               <Trash2 size={16} />
                             </button>
                           </div>
@@ -118,7 +118,7 @@ export function CartDrawer() {
             {items.length > 0 && (
               <div className="border-t border-black/5 p-6">
                 <div className="mb-4 flex items-baseline justify-between">
-                  <span className="text-black/60">Итого</span>
+                  <span className="text-black/60">Total</span>
                   <motion.span key={subtotal} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="font-display text-2xl font-bold">
                     {formatPrice(subtotal)}
                   </motion.span>
@@ -130,7 +130,7 @@ export function CartDrawer() {
                     navigate('/checkout')
                   }}
                 >
-                  Оформить заказ
+                  Checkout
                 </button>
               </div>
             )}

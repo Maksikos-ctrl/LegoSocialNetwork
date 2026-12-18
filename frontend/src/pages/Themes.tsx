@@ -9,8 +9,8 @@ export default function Themes() {
   const { data: themes, isLoading } = useThemes()
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
-      <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">Серии</h1>
-      <p className="mt-3 max-w-xl text-black/55">От космических саг до ботанических садов: выберите вселенную и соберите её целиком.</p>
+      <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">Themes</h1>
+      <p className="mt-3 max-w-xl text-black/55">From space sagas to botanical gardens: pick a universe and build all of it.</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-56" />)}
         {themes?.map((t, i) => (
@@ -20,7 +20,7 @@ export default function Themes() {
               <motion.div className="absolute -bottom-6 -right-6 w-44" whileHover={{ rotate: -10 }}>
                 <Brick color="#ffffff" studs={3} className="w-full opacity-25 transition-transform duration-500 group-hover:-translate-y-4 group-hover:scale-110" />
               </motion.div>
-              <span className="relative text-sm font-semibold text-white/80">{t.setCount} {plural(t.setCount, 'набор', 'набора', 'наборов')}</span>
+              <span className="relative text-sm font-semibold text-white/80">{t.setCount} {plural(t.setCount, 'set', 'sets')}</span>
               <div className="relative">
                 <h2 className="font-display text-3xl font-black drop-shadow">{t.name}</h2>
                 <p className="mt-1 text-sm text-white/85">{t.tagline}</p>

@@ -27,7 +27,7 @@ public class AdminCatalogController {
     @Transactional
     public SetCard create(@Valid @RequestBody SetUpsertRequest req) {
         if (sets.existsBySetNumber(req.setNumber())) {
-            throw new BusinessException("Набор " + req.setNumber() + " уже есть в каталоге");
+            throw new BusinessException("Set " + req.setNumber() + " is already in the catalog");
         }
         var set = new LegoSet();
         apply(set, req);
@@ -38,7 +38,7 @@ public class AdminCatalogController {
     @PutMapping("/{id}")
     @Transactional
     public SetCard update(@PathVariable Long id, @Valid @RequestBody SetUpsertRequest req) {
-        var set = sets.findById(id).orElseThrow(() -> new NotFoundException("Набор не найден"));
+        var set = sets.findById(id).orElseThrow(() -> new NotFoundException("Set not found"));
         apply(set, req);
         return SetCard.of(set, Year.now().getValue());
     }
@@ -50,7 +50,7 @@ public class AdminCatalogController {
     }
 
     private void apply(LegoSet set, SetUpsertRequest req) {
-        var theme = themes.findBySlug(req.themeSlug()).orElseThrow(() -> new NotFoundException("Тема не найдена"));
+        var theme = themes.findBySlug(req.themeSlug()).orElseThrow(() -> new NotFoundException("Theme not found"));
         set.setSetNumber(req.setNumber());
         set.setName(req.name());
         set.setTheme(theme);

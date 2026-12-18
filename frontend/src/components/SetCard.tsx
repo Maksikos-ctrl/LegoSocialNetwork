@@ -63,15 +63,15 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
 
           <div className="absolute left-3 top-3 z-[2] flex flex-wrap gap-1.5">
             {set.discountPercent > 0 && <span className="chip bg-brick-red text-white">−{set.discountPercent}%</span>}
-            {set.isNew && <span className="chip bg-brick-yellow text-ink">Новинка</span>}
-            {set.exclusive && <span className="chip bg-ink text-white">Эксклюзив</span>}
+            {set.isNew && <span className="chip bg-brick-yellow text-ink">New</span>}
+            {set.exclusive && <span className="chip bg-ink text-white">Exclusive</span>}
           </div>
 
           <button
             type="button"
             onClick={() => toggleWish(set)}
             className="absolute right-3 top-3 z-20 grid size-10 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110 active:scale-90"
-            aria-label={liked ? 'Убрать из избранного' : 'В избранное'}
+            aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             <motion.span key={String(liked)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}>
               <Heart size={18} className={clsx(liked ? 'fill-brick-red text-brick-red' : 'text-ink')} />
@@ -99,7 +99,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
             <div>
               <Price price={set.price} oldPrice={set.oldPrice} />
               <span className={clsx('text-xs', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
-                {set.stock > 5 ? 'В наличии' : set.stock > 0 ? `Осталось ${set.stock} шт.` : 'Нет в наличии'}
+                {set.stock > 5 ? 'In stock' : set.stock > 0 ? `Only ${set.stock} left` : 'Out of stock'}
               </span>
             </div>
             <motion.button
@@ -108,7 +108,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
               disabled={set.stock <= 0}
               onClick={() => addToCart(set, imgRef.current)}
               className="relative z-20 grid size-12 place-items-center rounded-2xl bg-brick-yellow text-ink shadow-[0_4px_0_0_#c9a800] transition hover:translate-y-[2px] hover:shadow-[0_2px_0_0_#c9a800] disabled:opacity-40"
-              aria-label="Добавить в корзину"
+              aria-label="Add to cart"
             >
               <Plus size={22} strokeWidth={2.6} />
             </motion.button>

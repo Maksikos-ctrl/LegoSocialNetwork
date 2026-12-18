@@ -9,10 +9,10 @@ public final class AuthDtos {
     private AuthDtos() {}
 
     public record RegisterRequest(
-            @NotBlank(message = "Укажите имя") @Size(max = 60) String firstName,
+            @NotBlank(message = "Please enter your first name") @Size(max = 60) String firstName,
             @Size(max = 60) String lastName,
-            @NotBlank(message = "Укажите email") @Email(message = "Некорректный email") String email,
-            @NotBlank @Size(min = 8, max = 100, message = "Пароль должен быть не короче 8 символов") String password
+            @NotBlank(message = "Please enter your email") @Email(message = "Invalid email address") String email,
+            @NotBlank @Size(min = 8, max = 100, message = "Password must be at least 8 characters") String password
     ) {}
 
     public record LoginRequest(

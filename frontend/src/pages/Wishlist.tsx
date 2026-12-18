@@ -8,9 +8,9 @@ export default function Wishlist() {
   const items = useWishlist((s) => s.items)
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
-      <h1 className="font-display text-5xl font-black tracking-tight">Избранное</h1>
+      <h1 className="font-display text-5xl font-black tracking-tight">Wishlist</h1>
       {items.length === 0 ? (
-        <Empty title="Здесь пока пусто" text="Нажмите на сердечко у набора, чтобы сохранить его на потом." action={<Link to="/catalog" className="btn-yellow">В каталог</Link>} />
+        <Empty title="Nothing here yet" text="Tap the heart on any set to save it for later." action={<Link to="/catalog" className="btn-yellow">Browse the catalog</Link>} />
       ) : (
         <motion.div layout className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <AnimatePresence>

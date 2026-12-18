@@ -3,85 +3,85 @@
   {
    "slug": "star-wars",
    "name": "Star Wars",
-   "tagline": "Далёкая-далёкая галактика из кубиков",
+   "tagline": "A galaxy far, far away, brick by brick",
    "color": "#facc15"
   },
   {
    "slug": "technic",
    "name": "Technic",
-   "tagline": "Настоящая инженерия: шестерни, моторы, подвеска",
+   "tagline": "Real engineering: gears, motors and suspension",
    "color": "#f97316"
   },
   {
    "slug": "icons",
    "name": "Icons",
-   "tagline": "Легендарные модели для взрослых коллекционеров",
+   "tagline": "Legendary models for adult collectors",
    "color": "#a855f7"
   },
   {
    "slug": "harry-potter",
    "name": "Harry Potter",
-   "tagline": "Волшебный мир Хогвартса",
+   "tagline": "The wizarding world of Hogwarts",
    "color": "#b45309"
   },
   {
    "slug": "marvel",
    "name": "Marvel",
-   "tagline": "Супергерои и их базы",
+   "tagline": "Superheroes and their headquarters",
    "color": "#ef4444"
   },
   {
    "slug": "ideas",
    "name": "Ideas",
-   "tagline": "Наборы, придуманные фанатами",
+   "tagline": "Sets dreamed up by fans",
    "color": "#22c55e"
   },
   {
    "slug": "city",
    "name": "City",
-   "tagline": "Жизнь большого города",
+   "tagline": "Life in the big city",
    "color": "#3b82f6"
   },
   {
    "slug": "ninjago",
    "name": "Ninjago",
-   "tagline": "Ниндзя, драконы и неоновые улицы",
+   "tagline": "Ninjas, dragons and neon streets",
    "color": "#10b981"
   },
   {
    "slug": "architecture",
    "name": "Architecture",
-   "tagline": "Великие здания мира в миниатюре",
+   "tagline": "The world's great buildings in miniature",
    "color": "#64748b"
   },
   {
    "slug": "speed-champions",
    "name": "Speed Champions",
-   "tagline": "Гоночные болиды в масштабе",
+   "tagline": "Race cars to scale",
    "color": "#dc2626"
   },
   {
    "slug": "botanicals",
    "name": "Botanicals",
-   "tagline": "Цветы, которые никогда не завянут",
+   "tagline": "Flowers that never wilt",
    "color": "#ec4899"
   },
   {
    "slug": "disney",
    "name": "Disney",
-   "tagline": "Сказочные замки и герои",
+   "tagline": "Fairytale castles and heroes",
    "color": "#6366f1"
   },
   {
    "slug": "friends",
    "name": "Friends",
-   "tagline": "Хартлейк-Сити и его жители",
+   "tagline": "Heartlake City and its people",
    "color": "#f472b6"
   },
   {
    "slug": "minecraft",
    "name": "Minecraft",
-   "tagline": "Пиксельные миры в реальности",
+   "tagline": "Pixel worlds made real",
    "color": "#84cc16"
   }
  ],
@@ -99,7 +99,7 @@
    "stock": 4,
    "featured": true,
    "exclusive": true,
-   "description": "Огромный шагоход из серии Ultimate Collector Series: открывающиеся десантные отсеки, подвижная шея и голова, 9 минифигурок, включая Люка Скайуокера с тросом.",
+   "description": "A huge Ultimate Collector Series walker with opening troop bays, a posable neck and head, and 9 minifigures including Luke Skywalker with his grappling hook.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75313-1.jpg"
   },
   {
@@ -115,7 +115,7 @@
    "stock": 3,
    "featured": true,
    "exclusive": true,
-   "description": "Самый известный корабль галактики в масштабе UCS: снимаемые панели корпуса, детализированный интерьер и две сменные команды экипажа.",
+   "description": "The most famous ship in the galaxy at UCS scale: removable hull panels, a detailed interior and two interchangeable crews.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75192-1.jpg"
   },
   {
@@ -131,7 +131,7 @@
    "stock": 12,
    "featured": true,
    "exclusive": false,
-   "description": "Коллекционный истребитель T-65 с раскрывающимися крыльями, выдвижным шасси и подставкой с табличкой.",
+   "description": "A collector's T-65 starfighter with opening S-foils, retractable landing gear and a display stand with a nameplate.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75355-1.jpg"
   },
   {
@@ -147,7 +147,7 @@
    "stock": 5,
    "featured": false,
    "exclusive": true,
-   "description": "Корабль Мандалорца с отсеком для карбонита, двигателями и кабиной, в которой помещается Грогу.",
+   "description": "The Mandalorian's ship with a carbonite chamber, engines and a cockpit with room for Grogu.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75331-1.jpg"
   },
   {
@@ -163,7 +163,7 @@
    "stock": 6,
    "featured": true,
    "exclusive": true,
-   "description": "Звёздный разрушитель Республики длиной более метра, со скрытым ангаром и мостиком.",
+   "description": "The Republic's Star Destroyer, over a meter long, with a hidden hangar and a command bridge.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75367-1.jpg"
   },
   {
@@ -179,7 +179,7 @@
    "stock": 40,
    "featured": false,
    "exclusive": false,
-   "description": "Компактная версия Сокола для полки: точная форма и много деталей при скромном размере.",
+   "description": "A compact Falcon for your shelf: accurate shape and lots of detail in a modest size.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75375-1.jpg"
   },
   {
@@ -195,7 +195,7 @@
    "stock": 25,
    "featured": false,
    "exclusive": false,
-   "description": "Два корабля для динамичных сражений: истребитель мандалорцев и TIE-перехватчик.",
+   "description": "Two ships for dynamic battles: a Mandalorian fighter and a TIE Interceptor.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75348-1.jpg"
   },
   {
@@ -211,7 +211,7 @@
    "stock": 9,
    "featured": false,
    "exclusive": false,
-   "description": "Легендарный спидер X-34 на подставке с Люком и Оби-Ваном.",
+   "description": "Luke's iconic X-34 landspeeder on a display stand with Luke and Obi-Wan.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/75341-1.jpg"
   },
   {
@@ -227,7 +227,7 @@
    "stock": 7,
    "featured": true,
    "exclusive": true,
-   "description": "Суперкар в масштабе 1:8 с V12, 8-ступенчатой коробкой передач и открывающимися дверями-бабочками.",
+   "description": "A 1:8 scale supercar with a V12, 8-speed gearbox and butterfly doors.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42143-1.jpg"
   },
   {
@@ -243,7 +243,7 @@
    "stock": 5,
    "featured": false,
    "exclusive": false,
-   "description": "Гибридный суперкар с работающей коробкой передач, рабочим спойлером и двигателем V12.",
+   "description": "A hybrid supercar with a working gearbox, movable spoiler and V12 engine.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42115-1.jpg"
   },
   {
@@ -259,7 +259,7 @@
    "stock": 14,
    "featured": true,
    "exclusive": false,
-   "description": "Болид Формулы-1 в масштабе 1:8 с двигателем V6, дифференциалом и подвеской push-rod.",
+   "description": "A 1:8 scale Formula 1 car with a V6 engine, differential and push-rod suspension.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42141-1.jpg"
   },
   {
@@ -275,7 +275,7 @@
    "stock": 3,
    "featured": false,
    "exclusive": true,
-   "description": "Гигантский экскаватор с управлением через приложение и семью моторами.",
+   "description": "A giant excavator with app control and seven motors.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42100-1.jpg"
   },
   {
@@ -291,7 +291,7 @@
    "stock": 11,
    "featured": false,
    "exclusive": false,
-   "description": "Точная копия болида Mercedes 2023 года с работающим V6 и рулевым управлением.",
+   "description": "A faithful replica of the 2023 Mercedes car with a working V6 and steering.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42171-1.jpg"
   },
   {
@@ -307,7 +307,7 @@
    "stock": 8,
    "featured": false,
    "exclusive": false,
-   "description": "Гиперкар Ле-Мана с V6, полным приводом и аэродинамикой без заднего антикрыла.",
+   "description": "The Le Mans hypercar with a V6, all-wheel drive and its wingless aerodynamics.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/42156-1.jpg"
   },
   {
@@ -323,7 +323,7 @@
    "stock": 30,
    "featured": true,
    "exclusive": false,
-   "description": "Переиздание классики 1979 года к 90-летию LEGO: космический корабль, ровер и четыре астронавта.",
+   "description": "A reimagined 1979 classic for LEGO's 90th anniversary: a spaceship, a rover and four astronauts.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10497-1.jpg"
   },
   {
@@ -339,7 +339,7 @@
    "stock": 2,
    "featured": true,
    "exclusive": true,
-   "description": "Модель лайнера длиной 1,35 м в разрезе: машинное отделение, парадная лестница и курительный салон.",
+   "description": "A 1.35 m cross-section of the liner: engine room, grand staircase and smoking room.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10294-1.jpg"
   },
   {
@@ -355,7 +355,7 @@
    "stock": 6,
    "featured": true,
    "exclusive": false,
-   "description": "Средневековый замок с подъёмным мостом, тайными ходами и 22 минифигурками.",
+   "description": "A medieval castle with a drawbridge, secret passages and 22 minifigures.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10305-1.jpg"
   },
   {
@@ -371,7 +371,7 @@
    "stock": 10,
    "featured": false,
    "exclusive": false,
-   "description": "DeLorean из всех трёх фильмов с откидывающимися колёсами и световым конденсатором потока.",
+   "description": "The DeLorean from all three films, with flip-down wheels and a flux capacitor.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10300-1.jpg"
   },
   {
@@ -387,7 +387,7 @@
    "stock": 13,
    "featured": false,
    "exclusive": false,
-   "description": "Сверхзвуковой лайнер длиной более метра с опускающимся носом и убирающимся шасси.",
+   "description": "The supersonic airliner, over a meter long, with a drooping nose and retractable landing gear.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10318-1.jpg"
   },
   {
@@ -403,7 +403,7 @@
    "stock": 8,
    "featured": false,
    "exclusive": false,
-   "description": "Модульное здание с скелетом бронтозавра, обсерваторией и выставкой драгоценностей.",
+   "description": "A modular building with a brontosaurus skeleton, an observatory and a gem exhibit.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10326-1.jpg"
   },
   {
@@ -419,7 +419,7 @@
    "stock": 9,
    "featured": false,
    "exclusive": false,
-   "description": "Пятнадцатый модульный дом серии: отель, художественная галерея и цветочная лавка.",
+   "description": "The fifteenth modular building: a hotel, an art gallery and a flower shop.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10297-1.jpg"
   },
   {
@@ -435,7 +435,7 @@
    "stock": 4,
    "featured": true,
    "exclusive": true,
-   "description": "Микромасштабный Хогвартс с Большим залом, Выручай-комнатой, Тайной комнатой и 27 микрофигурками.",
+   "description": "Microscale Hogwarts with the Great Hall, Room of Requirement, Chamber of Secrets and 27 microfigures.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/71043-1.jpg"
   },
   {
@@ -451,7 +451,7 @@
    "stock": 15,
    "featured": false,
    "exclusive": false,
-   "description": "Хогвартс вместе с окрестностями: лодочный сарай, Гремучая ива и хижина Хагрида.",
+   "description": "Hogwarts together with its grounds: the boathouse, the Whomping Willow and Hagrid's hut.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76419-1.jpg"
   },
   {
@@ -467,7 +467,7 @@
    "stock": 5,
    "featured": false,
    "exclusive": true,
-   "description": "Банк Гринготтс с драконом, подземными хранилищами и Косым переулком.",
+   "description": "Gringotts with a dragon, underground vaults and Diagon Alley.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76417-1.jpg"
   },
   {
@@ -483,7 +483,7 @@
    "stock": 4,
    "featured": true,
    "exclusive": true,
-   "description": "Паровоз Хогвартс-экспресс длиной более метра с платформой 9¾.",
+   "description": "The Hogwarts Express locomotive, over a meter long, with Platform 9¾.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76405-1.jpg"
   },
   {
@@ -499,7 +499,7 @@
    "stock": 22,
    "featured": false,
    "exclusive": false,
-   "description": "Большой зал с парящими свечами, распределяющей шляпой и столами факультетов.",
+   "description": "The Great Hall with floating candles, the Sorting Hat and the house tables.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76435-1.jpg"
   },
   {
@@ -515,7 +515,7 @@
    "stock": 5,
    "featured": true,
    "exclusive": true,
-   "description": "Башня Мстителей высотой 90 см и 31 минифигурка — самая большая команда героев в одном наборе.",
+   "description": "Avengers Tower, 90 cm tall, with 31 minifigures: the biggest team of heroes in a single set.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76269-1.jpg"
   },
   {
@@ -531,7 +531,7 @@
    "stock": 3,
    "featured": false,
    "exclusive": true,
-   "description": "Броня Халкбастер высотой 50 см с подвижными суставами и кабиной для Железного человека.",
+   "description": "A 50 cm Hulkbuster with posable joints and a cockpit for Iron Man.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76210-1.jpg"
   },
   {
@@ -547,7 +547,7 @@
    "stock": 6,
    "featured": false,
    "exclusive": false,
-   "description": "Офис газеты «Дейли Бьюгл» высотой 82 см и 25 минифигурок из мира Человека-паука.",
+   "description": "The Daily Bugle offices, 82 cm tall, with 25 minifigures from the Spider-Man universe.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76178-1.jpg"
   },
   {
@@ -563,7 +563,7 @@
    "stock": 18,
    "featured": false,
    "exclusive": false,
-   "description": "Финальная битва из фильма «Нет пути домой» с тремя Человеками-пауками.",
+   "description": "The final battle from No Way Home with three Spider-Men.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76261-1.jpg"
   },
   {
@@ -579,7 +579,7 @@
    "stock": 5,
    "featured": false,
    "exclusive": true,
-   "description": "Рояль с работающими клавишами, педалями и мотором для автоматической игры.",
+   "description": "A grand piano with working keys, pedals and a motor for automatic play.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21323-1.jpg"
   },
   {
@@ -595,7 +595,7 @@
    "stock": 7,
    "featured": false,
    "exclusive": false,
-   "description": "Домик на дереве из ботанических элементов на растительной основе со сменной листвой.",
+   "description": "A tree house built with plant-based botanical elements and swappable foliage.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21318-1.jpg"
   },
   {
@@ -611,7 +611,7 @@
    "stock": 12,
    "featured": true,
    "exclusive": false,
-   "description": "3D-версия «Звёздной ночи» и минифигурка Ван Гога с мольбертом.",
+   "description": "A 3D take on The Starry Night with a Van Gogh minifigure and easel.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21333-1.jpg"
   },
   {
@@ -627,7 +627,7 @@
    "stock": 10,
    "featured": false,
    "exclusive": false,
-   "description": "Уютный лесной домик со съёмной крышей, камином и озером.",
+   "description": "A cozy forest cabin with a removable roof, a fireplace and a lake.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21338-1.jpg"
   },
   {
@@ -643,7 +643,7 @@
    "stock": 6,
    "featured": true,
    "exclusive": false,
-   "description": "Приключение по D&D: красный дракон, гномья крепость и шесть героев.",
+   "description": "A Dungeons & Dragons adventure: a red dragon, a dwarven fortress and six heroes.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21348-1.jpg"
   },
   {
@@ -659,7 +659,7 @@
    "stock": 16,
    "featured": false,
    "exclusive": false,
-   "description": "Скоростной поезд на Powered Up с пультом, вагоном-рестораном и вокзалом.",
+   "description": "A Powered Up high-speed train with remote control, a dining car and a station.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/60337-1.jpg"
   },
   {
@@ -675,7 +675,7 @@
    "stock": 10,
    "featured": false,
    "exclusive": false,
-   "description": "Квартал с салоном красоты, отелем, кафе и концертной площадкой.",
+   "description": "A city block with a beauty salon, a hotel, a cafe and a concert stage.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/60380-1.jpg"
   },
   {
@@ -691,7 +691,7 @@
    "stock": 6,
    "featured": true,
    "exclusive": false,
-   "description": "Трёхэтажный рынок с фуд-кортом, магазинчиками и 21 минифигуркой.",
+   "description": "A three-story market with a food court, little shops and 21 minifigures.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/71799-1.jpg"
   },
   {
@@ -707,7 +707,7 @@
    "stock": 5,
    "featured": false,
    "exclusive": false,
-   "description": "Юбилейный набор к 10-летию Ninjago: сады, пагода и множество отсылок.",
+   "description": "The 10th anniversary NINJAGO set: gardens, a pagoda and plenty of Easter eggs.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/71741-1.jpg"
   },
   {
@@ -723,7 +723,7 @@
    "stock": 14,
    "featured": false,
    "exclusive": false,
-   "description": "Пирамида в разрезе с внутренними камерами и окружающим комплексом.",
+   "description": "A cross-section of the pyramid with its inner chambers and the surrounding complex.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21058-1.jpg"
   },
   {
@@ -739,7 +739,7 @@
    "stock": 11,
    "featured": false,
    "exclusive": false,
-   "description": "Японский замок Химэдзи с цветущей сакурой.",
+   "description": "Japan's Himeji Castle with cherry trees in bloom.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21060-1.jpg"
   },
   {
@@ -755,7 +755,7 @@
    "stock": 9,
    "featured": false,
    "exclusive": false,
-   "description": "Белый дом со всеми крыльями и садами.",
+   "description": "The White House with all its wings and gardens.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21054-1.jpg"
   },
   {
@@ -771,7 +771,7 @@
    "stock": 60,
    "featured": false,
    "exclusive": false,
-   "description": "Гоночный прототип Porsche для класса LMDh с пилотом.",
+   "description": "Porsche's LMDh endurance prototype with a driver.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76916-1.jpg"
   },
   {
@@ -787,7 +787,7 @@
    "stock": 45,
    "featured": false,
    "exclusive": false,
-   "description": "Два McLaren разных эпох в одной коробке.",
+   "description": "Two McLarens from different eras in one box.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/76918-1.jpg"
   },
   {
@@ -803,7 +803,7 @@
    "stock": 35,
    "featured": true,
    "exclusive": false,
-   "description": "Букет из роз, астр и львиного зева, который не нужно поливать.",
+   "description": "A bouquet of roses, asters and snapdragons that never needs watering.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10280-1.jpg"
   },
   {
@@ -819,7 +819,7 @@
    "stock": 40,
    "featured": false,
    "exclusive": false,
-   "description": "Орхидея в голубом горшке с реалистичными корнями и бутонами.",
+   "description": "An orchid in a blue pot with realistic roots and buds.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10311-1.jpg"
   },
   {
@@ -835,7 +835,7 @@
    "stock": 28,
    "featured": false,
    "exclusive": false,
-   "description": "Бонсай со сменной кроной: зелёные листья или розовые цветы сакуры.",
+   "description": "A bonsai with a swappable canopy: green leaves or pink cherry blossoms.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/10281-1.jpg"
   },
   {
@@ -851,7 +851,7 @@
    "stock": 5,
    "featured": true,
    "exclusive": true,
-   "description": "Замок к 100-летию Disney с бальным залом, спальнями и фейерверком над башнями.",
+   "description": "The Disney 100 castle with a ballroom, bedrooms and fireworks over the towers.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/43222-1.jpg"
   },
   {
@@ -867,7 +867,7 @@
    "stock": 8,
    "featured": false,
    "exclusive": false,
-   "description": "Трёхэтажное здание с кафе, парикмахерской и квартирой на крыше.",
+   "description": "A three-story building with a cafe, a hair salon and a rooftop apartment.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/41704-1.jpg"
   },
   {
@@ -883,7 +883,7 @@
    "stock": 20,
    "featured": false,
    "exclusive": false,
-   "description": "Верстак из Minecraft, внутри которого спрятан целый мир со Стивом и Алекс.",
+   "description": "A Minecraft crafting table that hides a whole world with Steve and Alex inside.",
    "imageUrl": "https://cdn.rebrickable.com/media/sets/21265-1.jpg"
   }
  ]
