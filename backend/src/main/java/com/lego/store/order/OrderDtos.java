@@ -24,14 +24,14 @@ public final class OrderDtos {
     public record CheckoutRequest(
             @NotEmpty @Valid List<CartLine> items,
             String promoCode,
-            @NotBlank(message = "Please enter the recipient name") @Size(max = 120) String fullName,
-            @NotBlank(message = "Please enter a phone number") @Size(max = 40) String phone,
-            @NotBlank(message = "Please enter a country") String country,
-            @NotBlank(message = "Please enter a city") String city,
-            @NotBlank(message = "Please enter a street address") String street,
-            @NotBlank(message = "Please enter a postal code") String postalCode,
+            @NotBlank(message = "{validation.fullName}") @Size(max = 120) String fullName,
+            @NotBlank(message = "{validation.phone}") @Size(max = 40) String phone,
+            @NotBlank(message = "{validation.country}") String country,
+            @NotBlank(message = "{validation.city}") String city,
+            @NotBlank(message = "{validation.street}") String street,
+            @NotBlank(message = "{validation.postalCode}") String postalCode,
             @NotBlank String deliveryMethod,
-            @NotBlank(message = "Please enter a card number") @Pattern(regexp = "[0-9 ]{12,23}", message = "Invalid card number") String cardNumber
+            @NotBlank(message = "{validation.cardNumber}") @Pattern(regexp = "[0-9 ]{12,23}", message = "{validation.cardInvalid}") String cardNumber
     ) {}
 
     public record OrderItemView(String slug, String setNumber, String name, String imageUrl,

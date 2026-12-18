@@ -121,6 +121,26 @@ class StoreApiTests {
     }
 
     @Test
+    void responsesFollowAcceptLanguage() throws Exception {
+        mvc.perform(get("/sets/at-at-75313").header("Accept-Language", "sk"))
+                .andExpect(jsonPath("$.description").value(org.hamcrest.Matchers.startsWith("Obrovský kráčajúci stroj")));
+        mvc.perform(get("/sets/at-at-75313").header("Accept-Language", "cs-CZ,cs;q=0.9"))
+                .andExpect(jsonPath("$.description").value(org.hamcrest.Matchers.startsWith("Obrovský kráčející stroj")));
+        mvc.perform(get("/sets/at-at-75313").header("Accept-Language", "de"))
+                .andExpect(jsonPath("$.description").value(org.hamcrest.Matchers.startsWith("A huge Ultimate Collector")));
+        mvc.perform(get("/themes").header("Accept-Language", "ru"))
+                .andExpect(jsonPath("$[?(@.slug=='star-wars')].tagline").value("Далёкая-далёкая галактика из кубиков"));
+        mvc.perform(get("/sets/nope").header("Accept-Language", "ru"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Набор не найден"));
+        mvc.perform(post("/auth/register").header("Accept-Language", "cs").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"firstName\":\"\",\"email\":\"x@test.dev\",\"password\":\"short\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Zkontrolujte zvýrazněná pole"))
+                .andExpect(jsonPath("$.errors.password").value("Heslo musí mít alespoň 8 znaků"));
+    }
+
+    @Test
     void loginWithWrongPasswordFails() throws Exception {
         mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@brickhouse.dev\",\"password\":\"wrong\"}"))

@@ -17,6 +17,8 @@ public interface LegoSetRepository extends JpaRepository<LegoSet, Long>, JpaSpec
 
     boolean existsBySetNumber(String setNumber);
 
+    Optional<LegoSet> findBySetNumber(String setNumber);
+
     @EntityGraph(attributePaths = "theme")
     List<LegoSet> findByFeaturedTrueOrderBySoldCountDesc(Pageable pageable);
 

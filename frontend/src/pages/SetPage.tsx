@@ -1,13 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
-import { ArrowLeft, Baby, Calendar, Heart, Puzzle, ShieldCheck, ShoppingBag, Star, Truck, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Calendar, Heart, Share2, Puzzle, ShieldCheck, ShoppingBag, Star, Truck, Users } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError } from '../lib/api'
 import { useSet } from '../lib/queries'
 import type { Page, Review } from '../lib/types'
-import { formatDate, formatNumber, plural } from '../lib/format'
+import { formatDate, formatNumber } from '../lib/format'
+import { useRecent } from '../store/recent'
 import { SetImage } from '../components/SetImage'
 import { Price } from '../components/Price'
 import { Stars } from '../components/Stars'
@@ -19,8 +20,10 @@ import { useAddToCart } from '../components/useAddToCart'
 import { useWishlist } from '../store/wishlist'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
+import { useT } from '../i18n'
 
 export default function SetPage() {
+  const t = useT()
   const { slug = '' } = useParams()
   const { data, isLoading, isError } = useSet(slug)
   const [qty, setQty] = useState(1)
@@ -28,6 +31,25 @@ export default function SetPage() {
   const addToCart = useAddToCart()
   const liked = useWishlist((s) => (data ? s.items.some((i) => i.id === data.set.id) : false))
   const toggleWish = useWishlist((s) => s.toggle)
+  const pushRecent = useRecent((s) => s.push)
+  const toast = useUi((s) => s.toast)
+
+  useEffect(() => {
+    if (data) {
+      pushRecent(data.set)
+      document.title = `${data.set.name} · BrickHouse`
+    }
+  }, [data, pushRecent])
+
+  const share = async () => {
+    const url = window.location.href
+    if (navigator.share) {
+      try { await navigator.share({ title: data?.set.name, url }) } catch { /* cancelled */ }
+      return
+    }
+    try { await navigator.clipboard.writeText(url) } catch { /* unavailable */ }
+    toast(t('set.linkCopied'))
+  }
 
   // magnifier: image follows the cursor while zoomed
   const [zoom, setZoom] = useState(false)
@@ -47,22 +69,22 @@ export default function SetPage() {
     )
   }
   if (isError || !data) {
-    return <div className="pt-32"><Empty title="Set not found" text="It may have been discontinued." action={<Link to="/catalog" className="btn-primary">Browse the catalog</Link>} /></div>
+    return <div className="pt-32"><Empty title={t('set.notFound')} text={t('set.notFoundText')} action={<Link to="/catalog" className="btn-primary">{t('common.browseCatalog')}</Link>} /></div>
   }
 
   const { set, description, related } = data
   const specs = [
-    { icon: Puzzle, label: 'Pieces', value: formatNumber(set.pieces) },
-    { icon: Users, label: 'Minifigures', value: set.minifigs || '—' },
-    { icon: Baby, label: 'Age', value: `${set.ageMin}+` },
-    { icon: Calendar, label: 'Released', value: set.releaseYear },
+    { icon: Puzzle, label: t('set.pieces'), value: formatNumber(set.pieces) },
+    { icon: Users, label: t('set.minifigs'), value: set.minifigs || '—' },
+    { icon: Baby, label: t('set.age'), value: `${set.ageMin}+` },
+    { icon: Calendar, label: t('set.released'), value: set.releaseYear },
   ]
 
   return (
     <div className="pt-28">
       <div className="mx-auto max-w-7xl px-6">
         <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-black/50 hover:text-ink">
-          <ArrowLeft size={16} /> Catalog
+          <ArrowLeft size={16} /> {t('nav.catalog')}
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
@@ -92,8 +114,8 @@ export default function SetPage() {
             </motion.div>
             <div className="absolute left-5 top-5 flex gap-2">
               {set.discountPercent > 0 && <span className="chip bg-brick-red py-1.5 text-sm text-white">−{set.discountPercent}%</span>}
-              {set.isNew && <span className="chip bg-brick-yellow py-1.5 text-sm">New</span>}
-              {set.exclusive && <span className="chip bg-ink py-1.5 text-sm text-white">Exclusive</span>}
+              {set.isNew && <span className="chip bg-brick-yellow py-1.5 text-sm">{t('common.new')}</span>}
+              {set.exclusive && <span className="chip bg-ink py-1.5 text-sm text-white">{t('common.exclusive')}</span>}
             </div>
           </motion.div>
 
@@ -102,7 +124,7 @@ export default function SetPage() {
               <Link to={`/catalog?theme=${set.theme.slug}`} className="chip py-1.5 text-sm text-white" style={{ background: set.theme.color }}>
                 {set.theme.name}
               </Link>
-              <span className="ml-3 text-sm text-black/40">Item {set.setNumber.replace(/-1$/, '')}</span>
+              <span className="ml-3 text-sm text-black/40">{t('set.item', { number: set.setNumber.replace(/-1$/, '') })}</span>
             </Item>
             <Item>
               <h1 className="mt-4 font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">{set.name}</h1>
@@ -110,16 +132,16 @@ export default function SetPage() {
             <Item>
               <a href="#reviews" className="mt-4 inline-flex items-center gap-2 text-sm text-black/60">
                 {set.reviewCount > 0 ? (
-                  <><Stars value={set.rating} /> <b className="text-ink">{set.rating.toFixed(1)}</b> · {set.reviewCount} {plural(set.reviewCount, 'review', 'reviews')}</>
+                  <><Stars value={set.rating} /> <b className="text-ink">{set.rating.toFixed(1)}</b> · {t('common.reviews', { count: set.reviewCount })}</>
                 ) : (
-                  <><Star size={14} /> Be the first to review</>
+                  <><Star size={14} /> {t('set.firstReview')}</>
                 )}
               </a>
             </Item>
             <Item>
               <div className="mt-8"><Price price={set.price} oldPrice={set.oldPrice} size="lg" /></div>
               <p className={clsx('mt-2 text-sm font-medium', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
-                {set.stock > 5 ? '● In stock, ships tomorrow' : set.stock > 0 ? `● Only ${set.stock} left` : 'Out of stock'}
+                {set.stock > 5 ? t('set.inStockShip') : set.stock > 0 ? t('set.onlyLeft', { count: set.stock }) : t('common.outOfStock')}
               </p>
             </Item>
             <Item>
@@ -131,15 +153,24 @@ export default function SetPage() {
                   onClick={() => addToCart(set, imgRef.current, qty)}
                   className="btn-yellow flex-1 py-4 text-base"
                 >
-                  <ShoppingBag size={18} /> Add to cart
+                  <ShoppingBag size={18} /> {t('common.addToCart')}
                 </motion.button>
                 <motion.button
                   whileTap={{ scale: 0.85 }}
                   onClick={() => toggleWish(set)}
                   className="grid size-14 place-items-center rounded-full bg-white ring-1 ring-black/10"
-                  aria-label="Add to wishlist"
+                  aria-label={t('common.addToWishlist')}
                 >
                   <Heart className={liked ? 'fill-brick-red text-brick-red' : ''} />
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.85 }}
+                  onClick={share}
+                  className="grid size-14 place-items-center rounded-full bg-white ring-1 ring-black/10"
+                  aria-label={t('set.share')}
+                  title={t('set.share')}
+                >
+                  <Share2 size={20} />
                 </motion.button>
               </div>
             </Item>
@@ -155,13 +186,13 @@ export default function SetPage() {
               </dl>
             </Item>
             <Item>
-              <h2 className="mt-10 font-display text-lg font-bold">About this set</h2>
+              <h2 className="mt-10 font-display text-lg font-bold">{t('set.about')}</h2>
               <p className="mt-3 leading-relaxed text-black/70">{description}</p>
             </Item>
             <Item>
               <div className="mt-8 space-y-3 rounded-3xl bg-white p-5 text-sm ring-1 ring-black/5">
-                <p className="flex items-center gap-3"><Truck size={18} /> Free delivery over €99, otherwise €4.99</p>
-                <p className="flex items-center gap-3"><ShieldCheck size={18} /> Genuine set, 30-day returns</p>
+                <p className="flex items-center gap-3"><Truck size={18} /> {t('set.deliveryNote')}</p>
+                <p className="flex items-center gap-3"><ShieldCheck size={18} /> {t('set.genuineNote')}</p>
               </div>
             </Item>
           </motion.div>
@@ -172,7 +203,7 @@ export default function SetPage() {
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pt-24">
-          <SectionTitle eyebrow={set.theme.name} title="More from this theme" />
+          <SectionTitle eyebrow={set.theme.name} title={t('set.related')} />
           <div className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-6 [scrollbar-width:none]">
             {related.map((s, i) => (
               <div key={s.id} className="w-[280px] shrink-0 snap-start">
@@ -195,6 +226,7 @@ function Item({ children }: { children: React.ReactNode }) {
 }
 
 function Reviews({ slug }: { slug: string }) {
+  const t = useT()
   const user = useAuth((s) => s.user)
   const toast = useUi((s) => s.toast)
   const qc = useQueryClient()
@@ -212,26 +244,26 @@ function Reviews({ slug }: { slug: string }) {
   const mutation = useMutation({
     mutationFn: () => api<Review>(`/sets/${slug}/reviews`, { method: 'POST', body: { rating, title, body } }),
     onSuccess: () => {
-      toast('Thanks for your review!')
+      toast(t('reviews.thanks'))
       setOpen(false)
       setTitle('')
       setBody('')
       qc.invalidateQueries({ queryKey: ['reviews', slug] })
       qc.invalidateQueries({ queryKey: ['set', slug] })
     },
-    onError: (e) => toast(e instanceof ApiError ? e.message : 'Error', 'error'),
+    onError: (e) => toast(e instanceof ApiError ? e.message : t('common.error'), 'error'),
   })
 
   return (
     <section id="reviews" className="mx-auto max-w-7xl scroll-mt-28 px-6 pt-24">
       <SectionTitle
-        eyebrow="Reviews"
-        title={data?.totalElements ? `${data.totalElements} ${plural(data.totalElements, 'review', 'reviews')}` : 'No reviews yet'}
+        eyebrow={t('reviews.eyebrow')}
+        title={data?.totalElements ? t('common.reviews', { count: data.totalElements }) : t('reviews.none')}
         action={
           user ? (
-            <button className="btn-primary" onClick={() => setOpen((v) => !v)}>{open ? 'Cancel' : 'Write a review'}</button>
+            <button className="btn-primary" onClick={() => setOpen((v) => !v)}>{open ? t('reviews.cancel') : t('reviews.write')}</button>
           ) : (
-            <Link to="/login" state={{ from: `/sets/${slug}` }} className="btn-ghost">Sign in to write a review</Link>
+            <Link to="/login" state={{ from: `/sets/${slug}` }} className="btn-ghost">{t('reviews.signIn')}</Link>
           )
         }
       />
@@ -247,14 +279,14 @@ function Reviews({ slug }: { slug: string }) {
             <div className="space-y-4 rounded-[28px] bg-white p-6 ring-1 ring-black/5">
               <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <motion.button type="button" key={i} whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.9 }} onMouseEnter={() => setHover(i)} onClick={() => setRating(i)} aria-label={`${i} of 5`}>
+                  <motion.button type="button" key={i} whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.9 }} onMouseEnter={() => setHover(i)} onClick={() => setRating(i)} aria-label={t('reviews.starOf', { n: i })}>
                     <Star size={32} className={(hover || rating) >= i ? 'fill-amber-400 text-amber-400' : 'text-black/15'} />
                   </motion.button>
                 ))}
               </div>
-              <input className="input" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
-              <textarea className="input min-h-28" placeholder="What did you think of this set?" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
-              <button className="btn-yellow" disabled={mutation.isPending}>Post review</button>
+              <input className="input" placeholder={t('reviews.titlePh')} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
+              <textarea className="input min-h-28" placeholder={t('reviews.bodyPh')} value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
+              <button className="btn-yellow" disabled={mutation.isPending}>{t('reviews.post')}</button>
             </div>
           </motion.form>
         )}

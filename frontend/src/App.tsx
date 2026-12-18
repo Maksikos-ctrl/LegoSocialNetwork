@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { Navbar } from './components/Navbar'
@@ -7,6 +7,8 @@ import { CartDrawer } from './components/CartDrawer'
 import { FlyLayer } from './components/FlyLayer'
 import { Toaster } from './components/Toaster'
 import { useAuth } from './store/auth'
+import { useLang } from './i18n'
+import { useQueryClient } from '@tanstack/react-query'
 import Home from './pages/Home'
 
 const Catalog = lazy(() => import('./pages/Catalog'))
@@ -27,6 +29,21 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const location = useLocation()
+  const lang = useLang((s) => s.lang)
+
+  const queryClient = useQueryClient()
+  const firstLang = useRef(lang)
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+    // descriptions and API messages are localized on the server
+    if (firstLang.current !== lang) queryClient.invalidateQueries()
+    firstLang.current = lang
+  }, [lang, queryClient])
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/sets/')) document.title = 'BrickHouse · LEGO set store'
+  }, [location.pathname])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })

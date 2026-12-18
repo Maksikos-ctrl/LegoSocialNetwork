@@ -7,6 +7,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Table(name = "lego_set", indexes = {
@@ -57,6 +59,14 @@ public class LegoSet {
 
     @Column(length = 4000)
     private String description;
+
+    /** Description translations keyed by language code (sk, cs, ru). English lives in {@link #description}. */
+    @ElementCollection
+    @CollectionTable(name = "set_description_i18n", joinColumns = @JoinColumn(name = "set_id"))
+    @MapKeyColumn(name = "lang", length = 5)
+    @Column(name = "description", length = 4000)
+    @Builder.Default
+    private Map<String, String> descriptionI18n = new HashMap<>();
 
     private boolean featured;
     private boolean exclusive;

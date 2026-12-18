@@ -1,10 +1,11 @@
-const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
-const number = new Intl.NumberFormat('en-US')
+import { localeOf, useLang } from '../i18n'
 
-export const formatPrice = (v: number) => money.format(v)
-export const formatNumber = (v: number) => number.format(v)
+const locale = () => localeOf(useLang.getState().lang)
 
-export const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+export const formatPrice = (v: number) =>
+  new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR' }).format(v)
+
+export const formatNumber = (v: number) => new Intl.NumberFormat(locale()).format(v)
 
 export const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
