@@ -24,6 +24,12 @@ public class LocaleConfig {
         return resolver;
     }
 
+    /** The request language if it is one we support, else English. */
+    public static String currentLanguage() {
+        String lang = LocaleContextHolder.getLocale().getLanguage();
+        return SUPPORTED.stream().anyMatch(l -> l.getLanguage().equals(lang)) ? lang : "en";
+    }
+
     /** Picks the translation for the current request language, falling back to the English text. */
     public static String localized(String english, Map<String, String> translations) {
         if (translations == null || translations.isEmpty()) return english;

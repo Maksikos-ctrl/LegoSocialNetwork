@@ -7,3 +7,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  shop:
+    demo-progress: false
+  uploads:
+    dir: ${java.io.tmpdir}/brickhouse-test-uploads

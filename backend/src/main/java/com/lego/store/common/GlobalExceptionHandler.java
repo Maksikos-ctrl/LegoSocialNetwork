@@ -1,6 +1,8 @@
 package com.lego.store.common;
 
+import com.lego.store.payment.StripeGateway;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     ProblemDetail business(BusinessException e) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage(), e.getArgs());
+    }
+
+    @ExceptionHandler(StripeGateway.PaymentException.class)
+    ProblemDetail payment(StripeGateway.PaymentException e) {
+        return problem(HttpStatus.BAD_GATEWAY, "error.payment");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail tooLarge(MaxUploadSizeExceededException e) {
+        return problem(HttpStatus.CONTENT_TOO_LARGE, "error.imageTooLarge", 6);
     }
 
     @ExceptionHandler(BadCredentialsException.class)

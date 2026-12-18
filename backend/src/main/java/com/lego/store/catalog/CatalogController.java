@@ -50,6 +50,12 @@ public class CatalogController {
         return catalog.facets();
     }
 
+    /** Several sets by id, in the requested order: used by the compare page and the guest wishlist. */
+    @GetMapping("/sets/by-ids")
+    public List<SetCard> byIds(@RequestParam List<Long> ids) {
+        return catalog.byIds(ids);
+    }
+
     @GetMapping("/sets/{slug}")
     public SetDetails details(@PathVariable String slug) {
         return catalog.details(slug);

@@ -40,9 +40,32 @@ public class User implements UserDetails {
     @Builder.Default
     private Role role = Role.USER;
 
+    /** Public collector handle, used in profile URLs (/u/{handle}). */
+    @Column(unique = true, length = 40)
+    private String handle;
+
+    @Column(length = 300)
+    private String bio;
+
+    /** Avatar background colour (hex). */
+    @Column(length = 9)
+    private String avatarColor;
+
+    /** Preferred language for emails: en, sk, cs, ru. */
+    @Column(length = 5)
+    private String lang;
+
+    /** Loyalty points balance. */
+    @Column(columnDefinition = "integer default 0 not null")
+    private int points;
+
     @CreatedDate
     @Column(updatable = false)
     private Instant createdAt;
+
+    public String langOrDefault() {
+        return lang == null ? "en" : lang;
+    }
 
     public String fullName() {
         return (firstName + " " + (lastName == null ? "" : lastName)).trim();

@@ -27,16 +27,24 @@ function toSearch(query?: Query) {
   return s ? `?${s}` : ''
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown; query?: Query } = {}): Promise<T> {
+/** URL of an uploaded community photo. */
+export const fileUrl = (name: string) => `${BASE}/files/${name}`
+
+export async function api<T>(
+  path: string,
+  opts: { method?: string; body?: unknown; query?: Query; form?: FormData; signal?: AbortSignal } = {},
+): Promise<T> {
   const token = useAuth.getState().token
+  const json = opts.body !== undefined
   const res = await fetch(`${BASE}${path}${toSearch(opts.query)}`, {
     method: opts.method ?? 'GET',
     headers: {
-      ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(json ? { 'Content-Type': 'application/json' } : {}),
       'Accept-Language': useLang.getState().lang,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    body: opts.form ?? (json ? JSON.stringify(opts.body) : undefined),
+    signal: opts.signal,
   })
   if (res.status === 401 && token) useAuth.getState().logout()
   if (!res.ok) {

@@ -55,9 +55,34 @@ public class CustomerOrder {
     private String deliveryMethod;
     private String paymentLast4;
 
+    /** "card" for the built-in demo payment, "stripe" for Stripe Checkout. */
+    private String paymentMethod;
+    private String stripeSessionId;
+    private String trackingNumber;
+
+    @Column(columnDefinition = "integer default 0 not null")
+    private int pointsUsed;
+    @Column(precision = 10, scale = 2) private BigDecimal pointsDiscount;
+    @Column(columnDefinition = "integer default 0 not null")
+    private int pointsEarned;
+
+    /** When the status last changed; drives the demo delivery timeline. */
+    private Instant statusChangedAt;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("at ASC")
+    @Builder.Default
+    private List<OrderStatusEvent> timeline = new ArrayList<>();
+
     @CreatedDate
     @Column(updatable = false)
     private Instant createdAt;
+
+    public void moveTo(OrderStatus next) {
+        this.status = next;
+        this.statusChangedAt = Instant.now();
+        timeline.add(OrderStatusEvent.builder().order(this).status(next).at(statusChangedAt).build());
+    }
 
     public void addItem(OrderItem item) {
         item.setOrder(this);

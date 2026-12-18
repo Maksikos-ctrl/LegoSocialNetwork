@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { CircleAlert, Check } from 'lucide-react'
 import { useUi } from '../store/ui'
+import { useCompareBarVisible } from './CompareBar'
 
 export function Toaster() {
   const toasts = useUi((s) => s.toasts)
   const dismiss = useUi((s) => s.dismiss)
+  const lifted = useCompareBarVisible()
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[100] flex flex-col items-center gap-2 px-4" aria-live="polite">
+    <div className={`pointer-events-none fixed inset-x-0 z-[100] flex flex-col items-center gap-2 px-4 transition-[bottom] duration-300 ${lifted ? 'bottom-24' : 'bottom-6'}`} aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.button

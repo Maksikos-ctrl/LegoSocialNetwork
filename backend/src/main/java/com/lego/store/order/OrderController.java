@@ -19,13 +19,13 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/cart/quote")
-    public Quote quote(@Valid @RequestBody QuoteRequest request) {
-        return orderService.quote(request);
+    public Quote quote(@Valid @RequestBody QuoteRequest request, @AuthenticationPrincipal User user) {
+        return orderService.quote(request, user);
     }
 
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderView checkout(@Valid @RequestBody CheckoutRequest request, @AuthenticationPrincipal User user) {
+    public CheckoutResult checkout(@Valid @RequestBody CheckoutRequest request, @AuthenticationPrincipal User user) {
         return orderService.checkout(request, user);
     }
 
@@ -37,5 +37,21 @@ public class OrderController {
     @GetMapping("/orders/{number}")
     public OrderView myOrder(@PathVariable String number, @AuthenticationPrincipal User user) {
         return orderService.myOrder(number, user);
+    }
+
+    @PostMapping("/orders/{number}/confirm")
+    public OrderView confirm(@PathVariable String number, @RequestParam("session_id") String sessionId,
+                             @AuthenticationPrincipal User user) {
+        return orderService.confirmStripe(number, sessionId, user);
+    }
+
+    @PostMapping("/orders/{number}/pay")
+    public PaymentLink pay(@PathVariable String number, @AuthenticationPrincipal User user) {
+        return orderService.payAgain(number, user);
+    }
+
+    @PostMapping("/orders/{number}/cancel")
+    public OrderView cancel(@PathVariable String number, @AuthenticationPrincipal User user) {
+        return orderService.cancel(number, user);
     }
 }

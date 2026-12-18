@@ -5,7 +5,7 @@ import { useT } from '../i18n'
 export function Footer() {
   const t = useT()
   return (
-    <footer className="relative mt-32 overflow-hidden bg-ink text-white">
+    <footer className="keep-palette relative mt-32 overflow-hidden bg-ink text-white dark:border-t dark:border-white/10">
       <div className="studs absolute inset-0 opacity-[0.15] invert" />
       <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-4">
         <div className="md:col-span-2">

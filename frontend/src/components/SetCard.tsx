@@ -1,11 +1,13 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
-import { Heart, Plus, Puzzle } from 'lucide-react'
+import { Heart, Plus, Puzzle, Scale } from 'lucide-react'
 import clsx from 'clsx'
 import type { SetCard as SetCardType } from '../lib/types'
 import { formatNumber } from '../lib/format'
 import { useWishlist } from '../store/wishlist'
+import { useCompare, MAX_COMPARE } from '../store/compare'
+import { useUi } from '../store/ui'
 import { SetImage } from './SetImage'
 import { Price } from './Price'
 import { Stars } from './Stars'
@@ -19,6 +21,9 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
   const addToCart = useAddToCart()
   const liked = useWishlist((s) => s.items.some((i) => i.id === set.id))
   const toggleWish = useWishlist((s) => s.toggle)
+  const comparing = useCompare((s) => s.items.some((i) => i.id === set.id))
+  const toggleCompare = useCompare((s) => s.toggle)
+  const toast = useUi((s) => s.toast)
 
   // 3D tilt following the pointer
   const mx = useMotionValue(0.5)
@@ -52,7 +57,7 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
         <Link to={`/sets/${set.slug}`} className="absolute inset-0 z-10" aria-label={set.name} />
 
         <div
-          className="relative aspect-[4/3] overflow-hidden"
+          className="keep-palette relative aspect-[4/3] overflow-hidden"
           style={{ background: `radial-gradient(circle at 50% 60%, ${set.theme.color}33, transparent 70%), #f6f3ec` }}
         >
           <motion.div
@@ -78,6 +83,19 @@ export function SetCard({ set, index = 0 }: { set: SetCardType; index?: number }
             <motion.span key={String(liked)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }}>
               <Heart size={18} className={clsx(liked ? 'fill-brick-red text-brick-red' : 'text-ink')} />
             </motion.span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { if (!toggleCompare(set)) toast(t('compare.full', { max: MAX_COMPARE }), 'error') }}
+            className={clsx(
+              'absolute right-3 top-15 z-20 grid size-10 place-items-center rounded-full shadow-sm backdrop-blur transition hover:scale-110 active:scale-90',
+              comparing ? 'bg-ink text-white' : 'bg-white/90 text-ink sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100',
+            )}
+            aria-pressed={comparing}
+            aria-label={comparing ? t('compare.removeShort') : t('compare.addShort')}
+            title={comparing ? t('compare.removeShort') : t('compare.addShort')}
+          >
+            <Scale size={17} />
           </button>
         </div>
 

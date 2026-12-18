@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { Heart, Menu, ShoppingBag, User, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useCartCount } from '../store/cart'
 import { useUi } from '../store/ui'
@@ -10,12 +10,15 @@ import { useWishlist } from '../store/wishlist'
 import { Brick } from './Brick'
 import { useT, type MessageKey } from '../i18n'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { SearchBox } from './SearchBox'
+import { ThemeToggle } from './ThemeToggle'
 
 const links: { to: string; label: MessageKey }[] = [
   { to: '/catalog', label: 'nav.catalog' },
   { to: '/catalog?onSale=true', label: 'nav.deals' },
   { to: '/catalog?sort=newest', label: 'nav.new' },
   { to: '/themes', label: 'nav.themes' },
+  { to: '/community', label: 'nav.community' },
 ]
 
 export function Navbar() {
@@ -25,8 +28,6 @@ export function Navbar() {
   const openCart = useUi((s) => s.setCartOpen)
   const user = useAuth((s) => s.user)
   const wishCount = useWishlist((s) => s.items.length)
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -41,12 +42,6 @@ export function Navbar() {
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
   }, [mobileOpen])
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setMobileOpen(false)
-    navigate(`/catalog?q=${encodeURIComponent(query.trim())}`)
-  }
 
   return (
     <>
@@ -68,32 +63,23 @@ export function Navbar() {
             <span className="font-display text-lg font-black tracking-tight">BrickHouse</span>
           </Link>
 
-          <nav className="ml-4 hidden items-center gap-1 lg:flex">
+          <nav className="ml-2 hidden items-center gap-0.5 xl:flex">
             {links.map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
-                className="relative rounded-full px-4 py-2 text-sm font-medium text-black/70 transition hover:text-ink"
+                className="relative rounded-full px-3.5 py-2 text-sm font-medium text-black/70 transition hover:text-ink"
               >
                 {t(l.label)}
               </NavLink>
             ))}
           </nav>
 
-          <form onSubmit={submit} className="ml-auto hidden w-full max-w-xs items-center md:flex">
-            <label className="relative w-full">
-              <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('nav.search')}
-                className="w-full rounded-full bg-black/5 py-2.5 pl-11 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brick-yellow"
-              />
-            </label>
-          </form>
+          <SearchBox className="ml-auto hidden w-full max-w-xs md:block" />
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             <div className="hidden sm:block"><LanguageSwitcher /></div>
+            <div className="hidden sm:block"><ThemeToggle /></div>
             <IconLink to="/wishlist" label={t('nav.wishlist')} badge={wishCount}>
               <Heart size={20} />
             </IconLink>
@@ -112,7 +98,7 @@ export function Navbar() {
               <ShoppingBag size={18} />
               <span className="tabular-nums">{count}</span>
             </motion.button>
-            <button className="grid size-10 place-items-center rounded-full lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t('nav.menu')}>
+            <button className="grid size-10 place-items-center rounded-full xl:hidden" onClick={() => setMobileOpen(true)} aria-label={t('nav.menu')}>
               <Menu size={22} />
             </button>
           </div>
@@ -122,7 +108,7 @@ export function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="fixed inset-0 z-[60] flex flex-col bg-brick-yellow p-6 lg:hidden"
+            className="fixed inset-0 z-[60] flex flex-col bg-brick-yellow p-6 xl:hidden"
             initial={{ clipPath: 'circle(0% at 95% 4%)' }}
             animate={{ clipPath: 'circle(150% at 95% 4%)' }}
             exit={{ clipPath: 'circle(0% at 95% 4%)' }}
@@ -131,9 +117,7 @@ export function Navbar() {
             <button className="ml-auto grid size-12 place-items-center rounded-full bg-ink text-white" onClick={() => setMobileOpen(false)} aria-label={t('nav.closeMenu')}>
               <X />
             </button>
-            <form onSubmit={submit} className="mt-6">
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('nav.searchShort')} className="input bg-white/70" />
-            </form>
+            <SearchBox className="mt-6" inputClassName="bg-white/70 py-3.5 text-base" onDone={() => setMobileOpen(false)} />
             <nav className="mt-8 flex flex-col gap-2">
               {[...links.map((l) => ({ to: l.to, label: t(l.label) })), { to: '/wishlist', label: t('nav.wishlist') }, { to: user ? '/account' : '/login', label: user ? t('nav.account') : t('nav.signIn') }].map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
@@ -143,7 +127,7 @@ export function Navbar() {
                 </motion.div>
               ))}
             </nav>
-            <div className="mt-auto pt-8"><LanguageSwitcher variant="list" /></div>
+            <div className="mt-auto flex items-end justify-between gap-4 pt-8"><LanguageSwitcher variant="list" /><ThemeToggle /></div>
           </motion.div>
         )}
       </AnimatePresence>

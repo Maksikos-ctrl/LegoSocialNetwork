@@ -7,6 +7,7 @@ import com.lego.store.common.NotFoundException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,7 @@ public class AdminCatalogController {
 
     private final LegoSetRepository sets;
     private final ThemeRepository themes;
+    private final ApplicationEventPublisher events;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -39,7 +41,10 @@ public class AdminCatalogController {
     @Transactional
     public SetCard update(@PathVariable Long id, @Valid @RequestBody SetUpsertRequest req) {
         var set = sets.findById(id).orElseThrow(() -> new NotFoundException("error.setNotFound"));
+        var oldPrice = set.getPrice();
+        int oldStock = set.getStock();
         apply(set, req);
+        events.publishEvent(new SetChanged(set.getId(), oldPrice, set.getPrice(), oldStock, set.getStock()));
         return SetCard.of(set, Year.now().getValue());
     }
 

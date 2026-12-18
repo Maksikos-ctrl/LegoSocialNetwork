@@ -2,6 +2,8 @@
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/onest";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Unbounded Variable", "Onest Variable", ui-sans-serif, sans-serif;
@@ -12,6 +14,9 @@
   --color-brick-red: #e3000b;
   --color-brick-blue: #0057a8;
   --color-brick-green: #00852b;
+  /* fixed colours for text on brand surfaces: they do not flip in dark mode */
+  --color-coal: #14110f;
+  --color-snow: #ffffff;
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -31,7 +36,30 @@
   }
 }
 
+/*
+ * Dark mode flips the neutral palette: every bg-white / text-black/50 / bg-ink in the app follows
+ * automatically. Brand-coloured surfaces (yellow, red, blue, green) and .keep-palette blocks get the
+ * light palette back so text on them stays readable.
+ */
+.dark {
+  --color-paper: #121110;
+  --color-white: #1e1c19;
+  --color-black: #f4f0e7;
+  --color-ink: #f4f0e7;
+}
+
 @layer base {
+  .dark :where(.bg-brick-yellow, .bg-brick-red, .bg-brick-blue, .bg-brick-green, .bg-amber-100, .bg-amber-200, .keep-palette, [class*="from-brick-yellow"]) {
+    --color-ink: #14110f;
+    --color-black: #000000;
+    --color-white: #ffffff;
+    color: var(--color-ink);
+  }
+  .dark .keep-palette { color: inherit; }
+  /* product photos have white backgrounds: keep their wells light but not glaring */
+  .dark :where(.bg-\[\#f6f3ec\]) { background-color: #e8e2d4; }
+  .dark img { filter: brightness(0.96); }
+
   html { scroll-behavior: smooth; }
   body {
     @apply bg-paper text-ink font-sans antialiased;
@@ -58,10 +86,16 @@
   background: linear-gradient(90deg, #eee8dc 25%, #f7f2e8 50%, #eee8dc 75%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
+  &:where(.dark *) { background-image: linear-gradient(90deg, #1e1c19 25%, #2a2723 50%, #1e1c19 75%); }
 }
 @utility studs {
   background-image: radial-gradient(circle at center, rgb(0 0 0 / 0.07) 0 7px, transparent 8px);
   background-size: 28px 28px;
+}
+
+/* smooth colour change when the theme is switched */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

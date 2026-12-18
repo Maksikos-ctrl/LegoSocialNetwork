@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
-import { ArrowLeft, Baby, Calendar, Heart, Share2, Puzzle, ShieldCheck, ShoppingBag, Star, Truck, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Boxes, Calendar, Camera, Check, Heart, Scale, Share2, Sparkles, Puzzle, ShieldCheck, ShoppingBag, Star, Truck, Users } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError } from '../lib/api'
-import { useSet } from '../lib/queries'
-import type { Page, Review } from '../lib/types'
+import { useOwned, useSet, useShopConfig } from '../lib/queries'
+import { useRefreshMe } from '../lib/useMe'
+import { useCompare, MAX_COMPARE } from '../store/compare'
+import { Composer, PostGrid } from '../components/Community'
+import type { Page, Review, SetCard as SetCardType } from '../lib/types'
 import { formatDate, formatNumber } from '../lib/format'
 import { useRecent } from '../store/recent'
 import { SetImage } from '../components/SetImage'
@@ -33,6 +36,9 @@ export default function SetPage() {
   const toggleWish = useWishlist((s) => s.toggle)
   const pushRecent = useRecent((s) => s.push)
   const toast = useUi((s) => s.toast)
+  const comparing = useCompare((s) => (data ? s.items.some((i) => i.id === data.set.id) : false))
+  const toggleCompare = useCompare((s) => s.toggle)
+  const points = useShopConfig().data?.loyalty
 
   useEffect(() => {
     if (data) {
@@ -92,7 +98,7 @@ export default function SetPage() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-[40px] lg:sticky lg:top-28 lg:self-start"
+            className="keep-palette relative aspect-square cursor-zoom-in overflow-hidden rounded-[40px] lg:sticky lg:top-28 lg:self-start"
             style={{ background: `radial-gradient(circle at 50% 55%, ${set.theme.color}44, transparent 65%), #f1ede4` }}
             onPointerEnter={() => setZoom(true)}
             onPointerLeave={() => { setZoom(false); ox.set(0.5); oy.set(0.5) }}
@@ -173,6 +179,19 @@ export default function SetPage() {
                   <Share2 size={20} />
                 </motion.button>
               </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  onClick={() => { if (!toggleCompare(set)) toast(t('compare.full', { max: MAX_COMPARE }), 'error') }}
+                  className={clsx('chip py-2 text-sm ring-1 transition', comparing ? 'bg-ink text-white ring-ink' : 'bg-white ring-black/10 hover:ring-black/25')}
+                  aria-pressed={comparing}
+                >
+                  <Scale size={15} /> {comparing ? t('compare.removeShort') : t('compare.addShort')}
+                </button>
+                <OwnToggle setId={set.id} />
+                {set.stock > 0 && points && (
+                  <span className="chip bg-brick-yellow/30 py-2 text-sm"><Sparkles size={15} /> {t('points.earnHint', { count: Math.floor(set.price) * points.perEuro })}</span>
+                )}
+              </div>
             </Item>
             <Item>
               <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -200,6 +219,8 @@ export default function SetPage() {
       </div>
 
       <Reviews slug={set.slug} />
+
+      <SetPhotos set={set} />
 
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pt-24">
@@ -235,6 +256,8 @@ function Reviews({ slug }: { slug: string }) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [open, setOpen] = useState(false)
+  const refreshMe = useRefreshMe()
+  const reviewBonus = useShopConfig().data?.loyalty.reviewBonus ?? 50
 
   const { data } = useQuery({
     queryKey: ['reviews', slug],
@@ -244,7 +267,8 @@ function Reviews({ slug }: { slug: string }) {
   const mutation = useMutation({
     mutationFn: () => api<Review>(`/sets/${slug}/reviews`, { method: 'POST', body: { rating, title, body } }),
     onSuccess: () => {
-      toast(t('reviews.thanks'))
+      toast(t('reviews.thanksPoints', { count: reviewBonus }))
+      refreshMe()
       setOpen(false)
       setTitle('')
       setBody('')
@@ -286,7 +310,10 @@ function Reviews({ slug }: { slug: string }) {
               </div>
               <input className="input" placeholder={t('reviews.titlePh')} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
               <textarea className="input min-h-28" placeholder={t('reviews.bodyPh')} value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
-              <button className="btn-yellow" disabled={mutation.isPending}>{t('reviews.post')}</button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button className="btn-yellow" disabled={mutation.isPending}>{t('reviews.post')}</button>
+                <span className="flex items-center gap-1.5 text-sm text-black/55"><Sparkles size={15} className="text-amber-500" /> {t('reviews.pointsHint', { count: reviewBonus })}</span>
+              </div>
             </div>
           </motion.form>
         )}
@@ -311,6 +338,57 @@ function Reviews({ slug }: { slug: string }) {
           </motion.article>
         ))}
       </div>
+    </section>
+  )
+}
+
+function OwnToggle({ setId }: { setId: number }) {
+  const t = useT()
+  const token = useAuth((s) => s.token)
+  const qc = useQueryClient()
+  const toast = useUi((s) => s.toast)
+  const owned = useOwned()
+  const has = owned.data?.includes(setId) ?? false
+  const mutation = useMutation({
+    mutationFn: (on: boolean) => api<number[]>(`/me/collection/${setId}`, { method: on ? 'PUT' : 'DELETE' }),
+    onSuccess: (ids, on) => {
+      qc.setQueryData(['collection', token], ids)
+      qc.invalidateQueries({ queryKey: ['collector'] })
+      toast(on ? t('collection.added') : t('collection.removed'))
+    },
+  })
+  if (!token) return null
+  return (
+    <button
+      onClick={() => mutation.mutate(!has)}
+      disabled={mutation.isPending || owned.isLoading}
+      className={clsx('chip py-2 text-sm ring-1 transition', has ? 'bg-brick-green text-snow ring-brick-green' : 'bg-white ring-black/10 hover:ring-black/25')}
+      aria-pressed={has}
+    >
+      {has ? <Check size={15} /> : <Boxes size={15} />} {has ? t('collection.own') : t('collection.iOwn')}
+    </button>
+  )
+}
+
+function SetPhotos({ set }: { set: SetCardType }) {
+  const t = useT()
+  const user = useAuth((s) => s.user)
+  const [composing, setComposing] = useState(false)
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-24">
+      <SectionTitle
+        eyebrow={t('community.eyebrow')}
+        title={t('set.photos')}
+        action={
+          user ? (
+            <button className="btn-primary" onClick={() => setComposing(true)}><Camera size={17} /> {t('set.sharePhoto')}</button>
+          ) : (
+            <Link to="/login" state={{ from: `/sets/${set.slug}` }} className="btn-ghost">{t('set.signInToShare')}</Link>
+          )
+        }
+      />
+      <PostGrid filter={{ set: set.slug }} empty={<p className="rounded-[28px] bg-white p-8 text-center text-black/55 ring-1 ring-black/5">{t('set.noPhotos')}</p>} />
+      <Composer open={composing} onClose={() => setComposing(false)} presetSet={set} />
     </section>
   )
 }

@@ -36,3 +36,6 @@ build/
 node_modules/
 frontend/dist/
 .env
+
+# build photos uploaded in local runs
+uploads/

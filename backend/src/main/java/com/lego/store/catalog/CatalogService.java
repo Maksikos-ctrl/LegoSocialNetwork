@@ -73,6 +73,15 @@ public class CatalogService {
                 .stream().map(s -> SetCard.of(s, year)).toList();
     }
 
+    public List<SetCard> byIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        int year = Year.now().getValue();
+        var limited = ids.stream().distinct().limit(60).toList();
+        var found = sets.findByIdIn(limited).stream()
+                .collect(java.util.stream.Collectors.toMap(LegoSet::getId, s -> SetCard.of(s, year)));
+        return limited.stream().map(found::get).filter(Objects::nonNull).toList();
+    }
+
     public FacetsView facets() {
         return new FacetsView(
                 Objects.requireNonNullElse(sets.minPrice(), BigDecimal.ZERO),
