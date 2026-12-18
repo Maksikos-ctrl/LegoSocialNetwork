@@ -1,0 +1,97 @@
+package com.lego.store.config;
+
+import com.lego.store.catalog.*;
+import com.lego.store.user.Role;
+import com.lego.store.user.User;
+import com.lego.store.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+
+/** Fills an empty database with the demo catalog and an admin account. */
+@Slf4j
+@Component
+@Order(1)
+@RequiredArgsConstructor
+public class DataSeeder implements ApplicationRunner {
+
+    private final ThemeRepository themes;
+    private final LegoSetRepository sets;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
+    private final AppProperties props;
+
+    record SeedTheme(String slug, String name, String tagline, String color) {}
+
+    record SeedSet(String setNumber, String name, String theme, int releaseYear, int pieces, int minifigs, int ageMin,
+                   BigDecimal price, BigDecimal salePrice, int stock, boolean featured, boolean exclusive,
+                   String description, String imageUrl) {}
+
+    record Seed(List<SeedTheme> themes, List<SeedSet> sets) {}
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) throws IOException {
+        seedAdmin();
+        if (sets.count() > 0) return;
+
+        Seed seed;
+        try (var in = new ClassPathResource("data/catalog.json").getInputStream()) {
+            seed = JsonMapper.builder().build().readValue(in, Seed.class);
+        }
+        var bySlug = new HashMap<String, Theme>();
+        for (var t : seed.themes()) {
+            var theme = themes.findBySlug(t.slug()).orElseGet(() -> themes.save(Theme.builder()
+                    .slug(t.slug()).name(t.name()).tagline(t.tagline()).color(t.color()).build()));
+            bySlug.put(t.slug(), theme);
+        }
+        int i = 0;
+        for (var s : seed.sets()) {
+            i++;
+            sets.save(LegoSet.builder()
+                    .setNumber(s.setNumber())
+                    .slug(Slugs.of(s.name(), s.setNumber().replace("-1", "")))
+                    .name(s.name())
+                    .theme(bySlug.get(s.theme()))
+                    .releaseYear(s.releaseYear())
+                    .pieces(s.pieces())
+                    .minifigs(s.minifigs())
+                    .ageMin(s.ageMin())
+                    .price(s.salePrice() != null ? s.salePrice() : s.price())
+                    .oldPrice(s.salePrice() != null ? s.price() : null)
+                    .stock(s.stock())
+                    .featured(s.featured())
+                    .exclusive(s.exclusive())
+                    .description(s.description())
+                    .imageUrl(s.imageUrl())
+                    // a deterministic "popularity" so the default sort looks sensible
+                    .soldCount((s.featured() ? 500 : 100) + (s.pieces() % 97) * 3 + i)
+                    .build());
+        }
+        log.info("Seeded {} themes and {} LEGO sets", seed.themes().size(), seed.sets().size());
+    }
+
+    private void seedAdmin() {
+        var admin = props.admin();
+        if (admin == null || admin.email() == null || users.existsByEmailIgnoreCase(admin.email())) return;
+        users.save(User.builder()
+                .email(admin.email())
+                .password(encoder.encode(admin.password()))
+                .firstName("Admin")
+                .role(Role.ADMIN)
+                .build());
+        log.info("Created admin account {}", admin.email());
+    }
+}
