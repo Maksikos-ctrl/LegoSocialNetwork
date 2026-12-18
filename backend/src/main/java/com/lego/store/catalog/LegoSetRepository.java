@@ -25,6 +25,17 @@ public interface LegoSetRepository extends JpaRepository<LegoSet, Long>, JpaSpec
     @EntityGraph(attributePaths = "theme")
     List<LegoSet> findByThemeIdAndIdNotOrderByRatingDesc(Long themeId, Long id, Pageable pageable);
 
+    /** Autocomplete: set number and name prefixes first, then best sellers. */
+    @Query("""
+            select s from LegoSet s join fetch s.theme t
+            where lower(s.name) like :contains or lower(s.setNumber) like :contains or lower(t.name) like :contains
+            order by case when lower(s.setNumber) like :prefix then 0 when lower(s.name) like :prefix then 1 else 2 end,
+                     s.soldCount desc""")
+    List<LegoSet> suggest(String contains, String prefix, Pageable pageable);
+
+    @EntityGraph(attributePaths = "theme")
+    List<LegoSet> findByIdIn(java.util.Collection<Long> ids);
+
     @Query("select min(s.price) from LegoSet s")
     BigDecimal minPrice();
 

@@ -34,8 +34,9 @@ public class SecurityConfig {
                 .cors(cors -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/register", "/auth/login", "/cart/quote").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/themes/**", "/sets/**", "/shop/**").permitAll()
+                        .requestMatchers("/auth/register", "/auth/login", "/cart/quote", "/payments/stripe/webhook").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/themes/**", "/sets/**", "/shop/**", "/search/**",
+                                "/collectors/**", "/community/**", "/files/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health/**", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

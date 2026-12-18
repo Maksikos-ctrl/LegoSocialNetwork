@@ -4,6 +4,9 @@ import com.lego.store.catalog.LegoSetRepository;
 import com.lego.store.common.BusinessException;
 import com.lego.store.common.NotFoundException;
 import com.lego.store.common.PageResponse;
+import com.lego.store.config.AppProperties;
+import com.lego.store.points.PointsReason;
+import com.lego.store.points.PointsService;
 import com.lego.store.user.User;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,6 +31,8 @@ public class ReviewController {
 
     private final ReviewRepository reviews;
     private final LegoSetRepository sets;
+    private final PointsService points;
+    private final AppProperties props;
 
     public record ReviewView(Long id, String author, int rating, String title, String body, Instant createdAt) {
         static ReviewView of(Review r) {
@@ -70,6 +75,7 @@ public class ReviewController {
         reviews.flush();
         set.setRating(Math.round(reviews.averageFor(set.getId()) * 10.0) / 10.0);
         set.setReviewCount((int) reviews.countBySetId(set.getId()));
+        points.add(user, props.loyalty().reviewBonus(), PointsReason.REVIEW, set.getName());
         return ReviewView.of(review);
     }
 }

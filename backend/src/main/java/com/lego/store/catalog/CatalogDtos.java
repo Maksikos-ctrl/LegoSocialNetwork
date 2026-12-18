@@ -17,7 +17,7 @@ public final class CatalogDtos {
     }
 
     public record ThemeRef(String slug, String name, String color) {
-        static ThemeRef of(Theme t) {
+        public static ThemeRef of(Theme t) {
             return new ThemeRef(t.getSlug(), t.getName(), t.getColor());
         }
     }
@@ -29,7 +29,7 @@ public final class CatalogDtos {
             int stock, String imageUrl, boolean featured, boolean exclusive, boolean isNew,
             double rating, int reviewCount
     ) {
-        static SetCard of(LegoSet s, int currentYear) {
+        public static SetCard of(LegoSet s, int currentYear) {
             return new SetCard(s.getId(), s.getSetNumber(), s.getSlug(), s.getName(), ThemeRef.of(s.getTheme()),
                     s.getReleaseYear(), s.getPieces(), s.getMinifigs(), s.getAgeMin(),
                     s.getPrice(), s.onSale() ? s.getOldPrice() : null, s.discountPercent(),

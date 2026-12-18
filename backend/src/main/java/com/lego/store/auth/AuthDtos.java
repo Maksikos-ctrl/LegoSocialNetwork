@@ -20,9 +20,11 @@ public final class AuthDtos {
             @NotBlank String password
     ) {}
 
-    public record UserView(Long id, String email, String firstName, String lastName, String role) {
+    public record UserView(Long id, String email, String firstName, String lastName, String role,
+                           String handle, String bio, String avatarColor, String lang, int points) {
         public static UserView of(User u) {
-            return new UserView(u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(), u.getRole().name());
+            return new UserView(u.getId(), u.getEmail(), u.getFirstName(), u.getLastName(), u.getRole().name(),
+                    u.getHandle(), u.getBio(), u.getAvatarColor(), u.langOrDefault(), u.getPoints());
         }
     }
 

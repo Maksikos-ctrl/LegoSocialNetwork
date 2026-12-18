@@ -12,14 +12,16 @@ public final class OrderDtos {
 
     public record CartLine(@NotNull Long setId, @Min(1) @Max(20) int quantity) {}
 
-    public record QuoteRequest(@NotEmpty @Valid List<CartLine> items, String promoCode) {}
+    public record QuoteRequest(@NotEmpty @Valid List<CartLine> items, String promoCode,
+                               String deliveryMethod, boolean usePoints) {}
 
     public record QuoteLine(Long setId, String slug, String name, String imageUrl,
                             BigDecimal unitPrice, int quantity, int available, BigDecimal lineTotal) {}
 
     public record Quote(List<QuoteLine> items, BigDecimal subtotal, BigDecimal discount, BigDecimal shipping,
                         BigDecimal total, String promoCode, Integer promoPercent, BigDecimal freeShippingThreshold,
-                        String currency) {}
+                        String currency, int pointsBalance, int pointsUsed, BigDecimal pointsDiscount,
+                        int pointsToEarn) {}
 
     public record CheckoutRequest(
             @NotEmpty @Valid List<CartLine> items,
@@ -31,28 +33,44 @@ public final class OrderDtos {
             @NotBlank(message = "{validation.street}") String street,
             @NotBlank(message = "{validation.postalCode}") String postalCode,
             @NotBlank String deliveryMethod,
-            @NotBlank(message = "{validation.cardNumber}") @Pattern(regexp = "[0-9 ]{12,23}", message = "{validation.cardInvalid}") String cardNumber
+            /* only used by the built-in demo payment when Stripe is not configured */
+            @Pattern(regexp = "[0-9 ]{12,23}", message = "{validation.cardInvalid}") String cardNumber,
+            boolean usePoints,
+            boolean saveAddress
     ) {}
 
-    public record OrderItemView(String slug, String setNumber, String name, String imageUrl,
+    public record OrderItemView(Long setId, String slug, String setNumber, String name, String imageUrl,
                                 BigDecimal unitPrice, int quantity) {
         static OrderItemView of(OrderItem i) {
-            return new OrderItemView(i.getSlug(), i.getSetNumber(), i.getName(), i.getImageUrl(),
-                    i.getUnitPrice(), i.getQuantity());
+            return new OrderItemView(i.getSet() == null ? null : i.getSet().getId(), i.getSlug(), i.getSetNumber(),
+                    i.getName(), i.getImageUrl(), i.getUnitPrice(), i.getQuantity());
         }
     }
+
+    public record TimelineStep(OrderStatus status, Instant at) {}
 
     public record OrderView(String number, OrderStatus status, Instant createdAt,
                             List<OrderItemView> items, BigDecimal subtotal, BigDecimal discount,
                             BigDecimal shipping, BigDecimal total, String promoCode,
-                            String fullName, String city, String street, String postalCode, String country,
-                            String deliveryMethod, String paymentLast4) {
+                            String fullName, String phone, String city, String street, String postalCode, String country,
+                            String deliveryMethod, String paymentMethod, String paymentLast4, String trackingNumber,
+                            int pointsUsed, BigDecimal pointsDiscount, int pointsEarned,
+                            List<TimelineStep> timeline, boolean cancellable) {
         static OrderView of(CustomerOrder o) {
             return new OrderView(o.getNumber(), o.getStatus(), o.getCreatedAt(),
                     o.getItems().stream().map(OrderItemView::of).toList(),
                     o.getSubtotal(), o.getDiscount(), o.getShipping(), o.getTotal(), o.getPromoCode(),
-                    o.getFullName(), o.getCity(), o.getStreet(), o.getPostalCode(), o.getCountry(),
-                    o.getDeliveryMethod(), o.getPaymentLast4());
+                    o.getFullName(), o.getPhone(), o.getCity(), o.getStreet(), o.getPostalCode(), o.getCountry(),
+                    o.getDeliveryMethod(), o.getPaymentMethod(), o.getPaymentLast4(), o.getTrackingNumber(),
+                    o.getPointsUsed(), o.getPointsDiscount() == null ? BigDecimal.ZERO : o.getPointsDiscount(),
+                    o.getPointsEarned(),
+                    o.getTimeline().stream().map(e -> new TimelineStep(e.getStatus(), e.getAt())).toList(),
+                    o.getStatus().cancellable());
         }
     }
+
+    /** Result of checkout: the order, plus a Stripe Checkout URL when the customer still has to pay. */
+    public record CheckoutResult(OrderView order, String paymentUrl) {}
+
+    public record PaymentLink(String paymentUrl) {}
 }

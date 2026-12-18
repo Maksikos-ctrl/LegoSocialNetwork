@@ -12,6 +12,18 @@ spring:
   threads:
     virtual:
       enabled: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
   messages:
     basename: messages
     encoding: UTF-8
@@ -35,6 +47,8 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  # where the shop's web pages live (used in emails and Stripe redirects)
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
   jwt:
     # base64, 256 bit. Override JWT_SECRET in production!
     secret: ${JWT_SECRET:YnJpY2tob3VzZS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbiE=}
@@ -44,12 +58,31 @@ app:
   shop:
     currency: EUR
     shipping-cost: 4.99
+    express-cost: 9.99
+    demo-progress: ${DEMO_ORDER_PROGRESS:true}
     free-shipping-threshold: 99.00
     promo-codes:
       - code: BRICK10
         percent: 10
       - code: WELCOME15
         percent: 15
+  loyalty:
+    per-euro: 1          # points earned per whole euro spent
+    point-value: 0.01    # 100 points = 1 EUR off
+    welcome-bonus: 200
+    review-bonus: 50
+  stripe:
+    # test-mode keys from https://dashboard.stripe.com/test/apikeys; leave empty for the built-in demo payment
+    secret-key: ${STRIPE_SECRET_KEY:}
+    publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  mail:
+    from: ${MAIL_FROM:BrickHouse <shop@brickhouse.dev>}
+    # when false (or no SMTP host is set), emails are written to the log instead
+    enabled: ${MAIL_ENABLED:false}
+  uploads:
+    dir: ${UPLOADS_DIR:./uploads}
+    max-bytes: 6000000
   admin:
     email: ${ADMIN_EMAIL:admin@brickhouse.dev}
     password: ${ADMIN_PASSWORD:admin12345}

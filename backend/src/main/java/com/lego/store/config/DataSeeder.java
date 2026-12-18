@@ -4,6 +4,7 @@ import com.lego.store.catalog.*;
 import com.lego.store.user.Role;
 import com.lego.store.user.User;
 import com.lego.store.user.UserRepository;
+import com.lego.store.user.Handles;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -33,6 +34,7 @@ public class DataSeeder implements ApplicationRunner {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final AppProperties props;
+    private final Handles handles;
 
     record SeedTheme(String slug, String name, String tagline, String color, Map<String, String> taglineI18n) {}
 
@@ -46,6 +48,7 @@ public class DataSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
         seedAdmin();
+        backfillHandles();
         Seed seed;
         try (var in = new ClassPathResource("data/catalog.json").getInputStream()) {
             seed = JsonMapper.builder().build().readValue(in, Seed.class);
@@ -102,6 +105,15 @@ public class DataSeeder implements ApplicationRunner {
         return map == null ? Map.of() : map;
     }
 
+    /** Accounts created before collector profiles existed get a handle and avatar colour. */
+    private void backfillHandles() {
+        for (var user : users.findByHandleIsNull()) {
+            user.setHandle(handles.generate(user.getFirstName(), user.getEmail()));
+            if (user.getAvatarColor() == null) user.setAvatarColor(Handles.randomColor());
+            users.saveAndFlush(user);
+        }
+    }
+
     private void seedAdmin() {
         var admin = props.admin();
         if (admin == null || admin.email() == null || users.existsByEmailIgnoreCase(admin.email())) return;
@@ -109,6 +121,8 @@ public class DataSeeder implements ApplicationRunner {
                 .email(admin.email())
                 .password(encoder.encode(admin.password()))
                 .firstName("Admin")
+                .handle(handles.generate("brickhouse", admin.email()))
+                .avatarColor("#e3000b")
                 .role(Role.ADMIN)
                 .build());
         log.info("Created admin account {}", admin.email());

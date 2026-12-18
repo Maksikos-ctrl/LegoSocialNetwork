@@ -83,9 +83,10 @@ class StoreApiTests {
         JsonNode order = json.readTree(mvc.perform(post("/orders").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content(checkout))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString());
+                .andReturn().getResponse().getContentAsString()).get("order");
         assertThat(order.get("number").asString()).startsWith("BH-");
         assertThat(order.get("paymentLast4").asString()).isEqualTo("4242");
+        assertThat(order.get("status").asString()).isEqualTo("PAID");
 
         mvc.perform(get("/orders").header("Authorization", token))
                 .andExpect(jsonPath("$.length()").value(1));
