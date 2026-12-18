@@ -7,6 +7,8 @@ name: brickhouse
 services:
   postgres:
     image: postgres:17-alpine
+    # small-server settings: enough for a shop catalog, leaves memory for the JVM
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40", "-c", "work_mem=4MB"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-brickhouse}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
@@ -55,7 +57,8 @@ services:
       # demo posts and chats in the community section
       DEMO_COMMUNITY: ${DEMO_COMMUNITY:-true}
       UPLOADS_DIR: /data/uploads
-      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70}
+      # sized for a 2 GB server shared with Postgres; raise -Xmx on bigger machines
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms128m -Xmx512m -XX:MaxMetaspaceSize=200m -XX:+UseSerialGC -Xss512k}
     volumes:
       - uploads:/data/uploads
     healthcheck:
