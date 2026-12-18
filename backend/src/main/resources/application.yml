@@ -54,7 +54,7 @@ app:
     secret: ${JWT_SECRET:YnJpY2tob3VzZS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbiE=}
     expiration: 7d
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,http://localhost:3000}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,http://localhost:3000,http://localhost:8081}
   shop:
     currency: EUR
     shipping-cost: 4.99
