@@ -28,7 +28,7 @@ services:
       DB_USER: brickhouse
       DB_PASSWORD: brickhouse
       JWT_SECRET: ${JWT_SECRET:-YnJpY2tob3VzZS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbiE=}
-      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://localhost:8081
       REBRICKABLE_API_KEY: ${REBRICKABLE_API_KEY:-}
       REBRICKABLE_IMPORT: ${REBRICKABLE_IMPORT:-false}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}

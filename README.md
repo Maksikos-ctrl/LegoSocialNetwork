@@ -8,6 +8,7 @@ A complete online store for LEGO sets. It has a catalog with instant search, set
 |---|---|
 | Backend (`backend/`) | Java 21, Spring Boot 4.2, Spring Security 7 + JWT, Spring Data JPA (Hibernate 7), PostgreSQL, springdoc OpenAPI, virtual threads |
 | Frontend (`frontend/`) | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Motion (framer-motion), TanStack Query, Zustand, React Router 7 |
+| Mobile app (`mobile/`) | Expo SDK 58, React Native 0.88, Expo Router, TanStack Query, Zustand, expo-secure-store |
 | Infrastructure | Docker Compose (Postgres + API + nginx), GitHub Actions |
 
 ## Quick start
@@ -36,6 +37,16 @@ npm run dev        # http://localhost:5173
 ```
 
 To work against Postgres, start just the database with `docker compose up postgres` and run the backend without the `local` profile.
+
+### Mobile app
+
+```bash
+cd mobile
+npm install
+npm start          # Expo: iOS simulator, Android emulator or Expo Go on your phone
+```
+
+The app uses the same API and accounts as the website. In development it finds the backend on the computer that runs `npm start` (port 8088); set `EXPO_PUBLIC_API_URL` to use another server. See [mobile/README.md](mobile/README.md).
 
 ### Production
 
@@ -151,6 +162,7 @@ Base path `/api/v1`. The full schema is in Swagger UI.
 cd backend && ./mvnw test      # API integration tests on H2
 cd frontend && npm run build   # type check, build and prerender
 cd frontend && PRERENDER_API_URL=http://localhost:8088 npm run build   # prerender with real data
+cd mobile && npm run typecheck # mobile app type check
 ```
 
 ---

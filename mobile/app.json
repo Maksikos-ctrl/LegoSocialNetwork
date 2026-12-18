@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "BrickHouse",
+    "slug": "brickhouse",
+    "scheme": "brickhouse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.brickhouse.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pick build photos to share with the community.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "dev.brickhouse.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffd500",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image",
+      "expo-web-browser",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick build photos to share with the community."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "backgroundColor": "#ffd500"
+  }
+}
