@@ -22,4 +22,19 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
     List<CustomerOrder> findByStatusInAndStatusChangedAtBefore(Collection<OrderStatus> statuses, Instant before);
 
     long countByCustomerIdAndStatusNot(Long customerId, OrderStatus status);
+
+    @EntityGraph(attributePaths = {"items", "customer"})
+    List<CustomerOrder> findByCreatedAtAfter(Instant since);
+
+    @EntityGraph(attributePaths = {"items", "customer"})
+    @org.springframework.data.jpa.repository.Query("""
+            select o from CustomerOrder o where o.status in :statuses
+            and (:q = '' or lower(o.number) like :q or lower(o.customer.email) like :q or lower(o.fullName) like :q)""")
+    org.springframework.data.domain.Page<CustomerOrder> adminSearch(Collection<OrderStatus> statuses, String q,
+                                                                   org.springframework.data.domain.Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query("""
+            select o.customer.id, count(o), coalesce(sum(o.total), 0) from CustomerOrder o
+            where o.customer.id in :ids and o.status in :statuses group by o.customer.id""")
+    List<Object[]> spentBy(Collection<Long> ids, Collection<OrderStatus> statuses);
 }

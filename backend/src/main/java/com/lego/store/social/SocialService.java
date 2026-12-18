@@ -37,6 +37,8 @@ public class SocialService {
     private final LegoSetRepository sets;
     private final OrderRepository orders;
     private final ImageStorage images;
+    private final com.lego.store.chat.CommentRepository comments;
+    private final com.lego.store.notify.NotificationService notifications;
 
     // ---- profiles ---------------------------------------------------------
 
@@ -84,6 +86,7 @@ public class SocialService {
         var existing = follows.findByFollowerIdAndFolloweeId(viewer.getId(), target.getId());
         if (on && existing.isEmpty()) {
             follows.save(Follow.builder().follower(users.getReferenceById(viewer.getId())).followee(target).build());
+            notifications.notify(target.getId(), viewer, com.lego.store.notify.NotificationType.FOLLOW, null, "/u/" + viewer.getHandle());
         } else if (!on) {
             existing.ifPresent(follows::delete);
         }
@@ -143,7 +146,10 @@ public class SocialService {
         }
         Set<Long> liked = viewer == null || result.isEmpty() ? Set.of()
                 : likes.likedAmong(viewer.getId(), result.getContent().stream().map(Post::getId).toList());
-        return PageResponse.of(result, p -> view(p, viewer, liked.contains(p.getId())));
+        Map<Long, Long> counts = result.isEmpty() ? Map.of() : comments.countsFor(com.lego.store.chat.Comment.Target.POST,
+                        result.getContent().stream().map(Post::getId).toList()).stream()
+                .collect(Collectors.toMap(r -> (Long) r[0], r -> (Long) r[1]));
+        return PageResponse.of(result, p -> view(p, viewer, liked.contains(p.getId()), counts.getOrDefault(p.getId(), 0L)));
     }
 
     @Transactional
@@ -158,7 +164,7 @@ public class SocialService {
                 .image(name)
                 .build());
         post.setAuthor(users.findById(author.getId()).orElseThrow());
-        return view(post, author, false);
+        return view(post, author, false, 0);
     }
 
     @Transactional
@@ -168,6 +174,7 @@ public class SocialService {
             throw new NotFoundException("error.postNotFound");
         }
         likes.deleteByPostId(postId);
+        comments.deleteByTarget(com.lego.store.chat.Comment.Target.POST, postId);
         posts.delete(post);
         images.delete(post.getImage());
     }
@@ -179,6 +186,8 @@ public class SocialService {
         if (on && existing.isEmpty()) {
             likes.save(PostLike.builder().post(post).user(users.getReferenceById(user.getId())).build());
             post.setLikeCount(post.getLikeCount() + 1);
+            notifications.notify(post.getAuthor().getId(), user, com.lego.store.notify.NotificationType.LIKE, post.getCaption(),
+                    "/u/" + post.getAuthor().getHandle() + "?post=" + post.getId());
         } else if (!on && existing.isPresent()) {
             likes.delete(existing.get());
             post.setLikeCount(Math.max(0, post.getLikeCount() - 1));
@@ -186,9 +195,9 @@ public class SocialService {
         return new LikeResult(post.getLikeCount(), on);
     }
 
-    private PostView view(Post p, User viewer, boolean liked) {
+    private PostView view(Post p, User viewer, boolean liked, long commentCount) {
         return new PostView(p.getId(), CollectorRef.of(p.getAuthor()), SetRef.of(p.getSet()), p.getCaption(), p.getImage(),
-                p.getLikeCount(), liked, viewer != null && viewer.getId().equals(p.getAuthor().getId()), p.getCreatedAt());
+                p.getLikeCount(), commentCount, liked, viewer != null && viewer.getId().equals(p.getAuthor().getId()), p.getCreatedAt());
     }
 
     private User byHandle(String handle) {

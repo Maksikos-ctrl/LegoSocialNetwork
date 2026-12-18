@@ -32,6 +32,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             jwtService.validSubject(header.substring(7)).ifPresent(email -> {
                 try {
                     var user = userDetailsService.loadUserByUsername(email);
+                    if (!user.isEnabled()) return; // blocked by an admin
                     var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);

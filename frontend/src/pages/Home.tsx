@@ -15,6 +15,7 @@ import { CountUp } from '../components/CountUp'
 import { useUi } from '../store/ui'
 import { useRecent } from '../store/recent'
 import { useT } from '../i18n'
+import { Seo, siteUrl } from '../components/Seo'
 
 const floating = [
   { color: '#e3000b', studs: 2, top: '8%', left: '4%', w: 80, r: -18, depth: 120 },
@@ -25,8 +26,10 @@ const floating = [
 ]
 
 export default function Home() {
+  const t = useT()
   return (
     <>
+      <Seo description={t('seo.home')} path="/" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'BrickHouse', url: siteUrl(), potentialAction: { '@type': 'SearchAction', target: `${siteUrl()}/catalog?q={query}`, 'query-input': 'required name=query' } }} />
       <Hero />
       <ThemeMarquee />
       <FeaturedSection />
@@ -125,7 +128,7 @@ function Hero() {
                 transition={{ delay: 1 }}
                 className="absolute bottom-6 right-0 rounded-3xl bg-white/90 p-4 shadow-xl backdrop-blur sm:right-4"
               >
-                <p className="text-xs font-semibold uppercase tracking-wider text-black/40">{hero.theme.name}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-black/60">{hero.theme.name}</p>
                 <p className="max-w-[200px] font-display text-sm font-bold">{hero.name}</p>
                 <p className="mt-1 font-display text-lg font-black">{formatPrice(hero.price)}</p>
               </motion.div>
@@ -159,10 +162,9 @@ function FloatingBrick(props: {
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div>
-      <dt className="sr-only">{label}</dt>
+    <div className="flex flex-col-reverse">
+      <dt className="text-sm text-black/60">{label}</dt>
       <dd className="font-display text-3xl font-black">{value}</dd>
-      <p className="text-sm text-black/50">{label}</p>
     </div>
   )
 }
@@ -334,7 +336,7 @@ function Benefits() {
             </span>
             <div>
               <h3 className="font-display font-bold">{b.title}</h3>
-              <p className="mt-1 text-sm text-black/55">{b.text}</p>
+              <p className="mt-1 text-sm text-black/60">{b.text}</p>
             </div>
           </div>
         </Reveal>

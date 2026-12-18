@@ -11,6 +11,7 @@ import { formatNumber, formatPrice } from '../lib/format'
 import { useT } from '../i18n'
 import { SetCard, SetCardSkeleton } from '../components/SetCard'
 import { Empty } from '../components/Empty'
+import { Seo } from '../components/Seo'
 
 export default function Catalog() {
   const t = useT()
@@ -169,9 +170,10 @@ export default function Catalog() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
+      <Seo title={t('nav.catalog')} description={t('seo.catalog')} path="/catalog" />
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">{t('catalog.title')}</h1>
-        <p className="mt-3 text-black/55">
+        <p className="mt-3 text-black/60">
           {query.isLoading ? t('catalog.loading') : t('common.sets', { count: total })}
         </p>
       </motion.div>
@@ -197,13 +199,14 @@ export default function Catalog() {
             ))}
           </AnimatePresence>
           {activeChips.length > 1 && (
-            <motion.button layout onClick={() => setParams({}, { replace: true })} className="px-2 text-sm font-medium text-black/50 underline-offset-4 hover:underline">
+            <motion.button layout onClick={() => setParams({}, { replace: true })} className="px-2 text-sm font-medium text-black/60 underline-offset-4 hover:underline">
               {t('catalog.clearAll')}
             </motion.button>
           )}
         </LayoutGroup>
         <label className="relative ml-auto">
           <select
+            aria-label={t('market.sortLabel')}
             value={filters.sort}
             onChange={(e) => update({ sort: e.target.value })}
             className="appearance-none rounded-full bg-white py-2 pl-4 pr-10 text-sm font-medium ring-1 ring-black/10 outline-none"
@@ -220,6 +223,7 @@ export default function Catalog() {
         </aside>
 
         <div>
+          <h2 className="sr-only">{t('common.results')}</h2>
           {query.isLoading ? (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => <SetCardSkeleton key={i} />)}

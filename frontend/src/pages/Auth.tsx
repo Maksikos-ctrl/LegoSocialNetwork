@@ -10,6 +10,7 @@ import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
 import { Brick } from '../components/Brick'
 import { useT } from '../i18n'
+import { Seo } from '../components/Seo'
 
 export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const t = useT()
@@ -56,6 +57,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="mx-auto grid min-h-[80vh] max-w-6xl items-center gap-10 px-6 pt-28 lg:grid-cols-2">
+      <Seo title={mode === 'login' ? t('nav.signIn') : t('seo.register')} noindex />
       <div className="relative hidden h-[520px] overflow-hidden rounded-[40px] bg-brick-blue lg:block">
         <div className="studs absolute inset-0 opacity-50 invert" />
         {Array.from({ length: 9 }, (_, i) => (

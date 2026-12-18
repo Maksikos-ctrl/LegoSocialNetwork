@@ -17,8 +17,20 @@ public record AppProperties(
         Mail mail,
         Uploads uploads,
         Admin admin,
-        Rebrickable rebrickable
+        Rebrickable rebrickable,
+        Ai ai,
+        Demo demo
 ) {
+    /** Claude for the gift helper. Without a key the helper falls back to its own matching. */
+    public record Ai(String apiKey, String model, String effort, int perMinute) {
+        public boolean enabled() {
+            return apiKey != null && !apiKey.isBlank();
+        }
+    }
+
+    /** Demo collectors, MOCs and marketplace listings for an empty shop. */
+    public record Demo(boolean community) {}
+
     public record Jwt(String secret, Duration expiration) {}
 
     public record Cors(List<String> allowedOrigins) {}

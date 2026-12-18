@@ -10,5 +10,9 @@ spring:
 app:
   shop:
     demo-progress: false
+  ai:
+    api-key: ""
+  demo:
+    community: false
   uploads:
     dir: ${java.io.tmpdir}/brickhouse-test-uploads

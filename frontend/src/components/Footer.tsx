@@ -18,16 +18,19 @@ export function Footer() {
           </p>
         </div>
         <div>
-          <h4 className="mb-4 font-display text-sm font-semibold uppercase tracking-widest text-white/40">{t('footer.shop')}</h4>
+          <h2 className="mb-4 font-display text-sm font-semibold uppercase tracking-widest text-white/40">{t('footer.shop')}</h2>
           <ul className="space-y-2 text-white/75">
             <li><Link to="/catalog" className="hover:text-brick-yellow">{t('nav.catalog')}</Link></li>
             <li><Link to="/themes" className="hover:text-brick-yellow">{t('nav.themes')}</Link></li>
             <li><Link to="/catalog?onSale=true" className="hover:text-brick-yellow">{t('nav.deals')}</Link></li>
             <li><Link to="/wishlist" className="hover:text-brick-yellow">{t('nav.wishlist')}</Link></li>
+            <li><Link to="/mocs" className="hover:text-brick-yellow">{t('nav.mocs')}</Link></li>
+            <li><Link to="/market" className="hover:text-brick-yellow">{t('nav.market')}</Link></li>
+            <li><Link to="/gift" className="hover:text-brick-yellow">{t('nav.gift')}</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="mb-4 font-display text-sm font-semibold uppercase tracking-widest text-white/40">{t('footer.help')}</h4>
+          <h2 className="mb-4 font-display text-sm font-semibold uppercase tracking-widest text-white/40">{t('footer.help')}</h2>
           <ul className="space-y-2 text-white/75">
             <li>{t('footer.freeDelivery')}</li>
             <li>{t('footer.returns')}</li>

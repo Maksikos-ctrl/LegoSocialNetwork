@@ -67,11 +67,25 @@ To work against Postgres, start just the database with `docker compose up postgr
 
 **Languages.** The site is available in English (default), Slovak, Czech and Russian. On the first visit the language is picked from the browser settings, and visitors can switch it in the header. The choice is remembered. Prices and dates are formatted for the selected language. The frontend sends `Accept-Language`, and the API answers in that language: error and validation messages come from `messages_*.properties`, and set descriptions and theme taglines come from translations stored in the database. UI texts live in `frontend/src/i18n/` (`en.ts`, `sk.ts`, `cs.ts`, `ru.ts`). TypeScript checks that every language has every key. To add a language, add a dictionary, list it in `i18n/index.ts` and add a `messages_xx.properties` file.
 
+**Admin panel** (`/admin`, admins only). A dashboard for 7, 30 or 90 days: revenue, orders, average order and new customers, each compared with the previous period; revenue and orders by day (hover or arrow keys for exact values, and a table view), revenue by theme, best sellers, orders by status, sets running low, open marketplace deals. Tabs for orders (search, filter by status, move an order along its timeline or cancel it with a refund), sets (search, edit, add, delete; lowering a price or restocking sends wishlist alerts) and customers (search, see spending, make admin, block; a blocked account cannot sign in).
+
+**MOC builds** (`/mocs`). Collectors share their own models: a photo, a story, difficulty, building steps and a parts list. The list is pasted as plain lines (`3001 Red 4`) or a BrickLink / Rebrickable CSV and checked as you type, with known part names, 40+ LEGO colours and a price per part. Without a photo the card shows a mosaic in the build's colours. On a MOC page you enter how many of each part you already have, and "Buy missing parts" puts only the rest into the normal cart (part lines go through the same quote and checkout as sets). A MOC can name the set it was built from; set pages list those alternate builds.
+
+**Marketplace** (`/market`). Collectors list used or sealed sets for sale, swap or both, with condition, price (a suggestion based on the shop price), what they would swap for, a photo and a city. A buyer sends a request (or a swap offer), the seller accepts (the listing is reserved and other requests are declined) or declines, the buyer marks the set as received (it moves into their collection) and rates the seller from 1 to 5. Seller pages show the average rating, completed deals and reviews. Set pages show how many used offers there are and from what price.
+
+**Chat, comments and live notifications.** Private messages between collectors (`/messages`, or "Message" on a profile or listing). Comments on build photos, MOCs and listings. Notifications for new followers, likes, comments, deal requests and their outcome, and reviews. Notifications and messages arrive instantly over one server-sent events stream (`GET /notifications/stream`), and the header shows unread counts.
+
+**Gift finder** (`/gift`). Age, budget, interests in free text (any of the four languages) and an occasion. The server shortlists sets that are in stock, fit the budget and age, and match the interests; with `ANTHROPIC_API_KEY` set, Claude (`claude-opus-5-5` by default) picks up to four and writes a short reason for each, in the visitor's language. Its answer is checked against the shortlist. Without a key, or if the call fails, a built-in ranking answers instead, so the page always works. Requests are limited per visitor per minute.
+
+**SEO and speed.** Every page sets its title, description, canonical link, `hreflang` alternates (`?lang=sk|cs|ru`), Open Graph tags and, where it fits, JSON-LD (`Product` with price, stock and rating on set pages, `WebSite` with search on the home page). `npm run build` prerenders the public pages to static HTML that the browser hydrates. With `PRERENDER_API_URL` pointing at a running API during the build, the pages get real data and every set and MOC page is prerendered too. The API generates `/sitemap.xml` and `/robots.txt` from the live catalog (nginx serves them at the site root). Only English ships with the first download; other languages load when chosen. Lighthouse on a local production build (mobile): performance 96–100, accessibility 100, SEO 100.
+
+**Demo community.** With `DEMO_COMMUNITY=true` (the default, off in tests) an empty database also gets three demo collectors with MOCs, listings, completed deals, comments and two months of orders, so the dashboard, marketplace and MOC pages have something to show.
+
 **Extras.** The home page shows recently viewed sets, and set pages have a share button (native share sheet on phones, copy link elsewhere).
 
 **Promo codes:** `BRICK10` (10% off) and `WELCOME15` (15% off). Configure them in `application.yml`.
 
-**Default admin:** `admin@brickhouse.dev` / `admin12345` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`). Admins can create, update and delete sets through `/admin/sets`.
+**Default admin:** `admin@brickhouse.dev` / `admin12345` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`). Sign in and open `/admin` (also linked from the account page).
 
 ## API
 
@@ -94,6 +108,16 @@ Base path `/api/v1`. The full schema is in Swagger UI.
 | GET/PUT/DELETE | `/me/collection/**` | signed-in user |
 | GET | `/collectors/top`, `/collectors/{handle}`, `/collectors/{handle}/collection`, `/community/feed`, `/files/{name}` | everyone |
 | POST/DELETE | `/collectors/{handle}/follow`, `/posts` (multipart), `/posts/{id}`, `/posts/{id}/like` | signed-in user |
+| GET/POST | `/comments/{post\|moc\|listing}/{id}`; DELETE `/comments/{id}` | read: everyone, write: signed-in user |
+| GET/POST | `/notifications`, `/notifications/read`, `/notifications/stream` (SSE) | signed-in user |
+| GET/POST | `/chat/conversations`, `/chat/unread`, `/chat/with/{handle}`, `/chat/conversations/{id}`, `/chat/conversations/{id}/messages` | signed-in user |
+| GET | `/mocs`, `/mocs/{slug}`, `/mocs/colors`, `/sets/{id}/mocs`; POST `/mocs/parts/preview` | everyone |
+| POST/DELETE | `/mocs` (multipart), `/mocs/{slug}`, `/mocs/{slug}/like` | signed-in user |
+| GET | `/market/listings`, `/market/listings/{id}`, `/market/offers/{setId}`, `/market/sellers/{handle}` | everyone |
+| GET/POST/PATCH | `/market/me`, `/market/listings` (multipart), `/market/listings/{id}`, `/market/listings/{id}/deals`, `/market/deals/{id}/{accept\|decline\|cancel\|complete\|review}` | signed-in user |
+| POST/GET | `/ai/gift`, `/ai/status` | everyone (rate limited) |
+| GET | `/seo/sitemap.xml`, `/seo/robots.txt` | everyone |
+| GET/PUT/PATCH | `/admin/stats`, `/admin/orders`, `/admin/orders/{number}/status`, `/admin/users`, `/admin/users/{id}`, `/admin/sets/{id}` | admin |
 | POST/PUT/DELETE | `/admin/sets/**`, `/admin/import/**` | admin |
 
 `GET /sets` accepts `q`, `theme` (repeatable), `minPrice`, `maxPrice`, `minPieces`, `maxPieces`, `age`, `onSale`, `inStock`, `sort` (`popular`, `newest`, `price-asc`, `price-desc`, `rating`, `pieces`, `name`), `page` and `size`.
@@ -114,13 +138,19 @@ Base path `/api/v1`. The full schema is in Swagger UI.
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@brickhouse.dev`, `admin12345` (change in production) |
 | `UPLOADS_DIR` | `./uploads` (build photos) |
 | `DEMO_ORDER_PROGRESS` | `true` (orders move along the timeline by themselves) |
+| `ANTHROPIC_API_KEY` | empty: the gift finder uses its built-in ranking |
+| `AI_MODEL`, `AI_EFFORT` | `claude-opus-5-5`, `low` |
+| `DEMO_COMMUNITY` | `true` (demo collectors, MOCs, listings and order history in an empty database) |
 | `VITE_API_URL` (frontend) | `/api/v1` |
+| `VITE_SITE_URL` (frontend build) | the page's own address (canonical links, Open Graph) |
+| `PRERENDER_API_URL` (frontend build) | empty: prerender page shells only |
 
 ## Tests
 
 ```bash
 cd backend && ./mvnw test      # API integration tests on H2
-cd frontend && npm run build   # type check and build
+cd frontend && npm run build   # type check, build and prerender
+cd frontend && PRERENDER_API_URL=http://localhost:8088 npm run build   # prerender with real data
 ```
 
 ---

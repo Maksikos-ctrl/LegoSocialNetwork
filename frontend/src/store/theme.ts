@@ -11,7 +11,8 @@ export const useThemeMode = create<ThemeState>()(
 
 const media = () => window.matchMedia('(prefers-color-scheme: dark)')
 
-export const resolveDark = (mode: ThemeMode) => mode === 'dark' || (mode === 'system' && media().matches)
+export const resolveDark = (mode: ThemeMode) =>
+  mode === 'dark' || (mode === 'system' && typeof window !== 'undefined' && media().matches)
 
 /** Puts the .dark class on <html> and keeps it in sync with the OS setting in "system" mode. */
 export function applyTheme(mode: ThemeMode) {

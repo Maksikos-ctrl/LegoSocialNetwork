@@ -1,9 +1,9 @@
 /* BrickHouse service worker: offline app shell, cached catalog and images. Hand-written, no build step. */
-const VERSION = 'bh-v1'
+const VERSION = 'bh-v2'
 const SHELL = `${VERSION}-shell`
 const RUNTIME = `${VERSION}-runtime`
 const IMAGES = `${VERSION}-images`
-const SHELL_FILES = ['/', '/index.html', '/brick.svg', '/manifest.webmanifest', '/icons/icon-192.png']
+const SHELL_FILES = ['/app.html', '/brick.svg', '/manifest.webmanifest', '/icons/icon-192.png']
 // public, non-personal API reads that are safe to show from cache when offline
 const API_CACHEABLE = /\/api\/v1\/(sets|themes|shop\/config)(\/|\?|$)/
 
@@ -24,15 +24,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
 
-  // pages: network first, the cached shell when offline (the SPA router takes it from there)
+  // pages: network first, the empty app shell when offline (the SPA router takes it from there)
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone()
-        caches.open(SHELL).then((c) => c.put('/index.html', copy))
-        return res
-      }).catch(() => caches.match('/index.html')),
-    )
+    event.respondWith(fetch(req).catch(() => caches.match('/app.html')))
     return
   }
 

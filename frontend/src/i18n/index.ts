@@ -1,9 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { en, type Messages, type MessageKey, type Msg } from './en'
-import { sk } from './sk'
-import { cs } from './cs'
-import { ru } from './ru'
 
 export type Lang = 'en' | 'sk' | 'cs' | 'ru'
 
@@ -14,7 +11,28 @@ export const LANGS: { code: Lang; label: string; native: string; locale: string 
   { code: 'ru', label: 'RU', native: 'Русский', locale: 'ru-RU' },
 ]
 
-const DICTS: Record<Lang, Messages> = { en, sk, cs, ru }
+// English ships with the app; the other languages load when chosen (smaller first download)
+const DICTS: Partial<Record<Lang, Messages>> = { en }
+const LOADERS: Record<Exclude<Lang, 'en'>, () => Promise<Messages>> = {
+  sk: () => import('./sk').then((m) => m.sk),
+  cs: () => import('./cs').then((m) => m.cs),
+  ru: () => import('./ru').then((m) => m.ru),
+}
+
+/** Makes sure the texts of a language are loaded. English is always there. */
+export async function loadLang(lang: Lang): Promise<void> {
+  if (DICTS[lang] || lang === 'en') return
+  DICTS[lang] = await LOADERS[lang]()
+}
+
+const isLang = (code: string | null): code is Lang => code === 'en' || code === 'sk' || code === 'cs' || code === 'ru'
+
+/** ?lang=xx in a link (search engines use it for the language versions) wins over the saved choice. */
+export function langFromUrl(): Lang | null {
+  if (typeof location === 'undefined') return null
+  const code = new URLSearchParams(location.search).get('lang')
+  return isLang(code) ? code : null
+}
 
 function detect(): Lang {
   if (typeof navigator === 'undefined') return 'en'
@@ -29,7 +47,10 @@ function detect(): Lang {
 type LangState = { lang: Lang; setLang: (lang: Lang) => void }
 
 export const useLang = create<LangState>()(
-  persist((set) => ({ lang: detect(), setLang: (lang) => set({ lang }) }), { name: 'brickhouse-lang' }),
+  persist((set) => ({ lang: detect(), setLang: (lang) => { loadLang(lang).then(() => set({ lang }), () => set({ lang })) } }), {
+    name: 'brickhouse-lang',
+    merge: (persisted, current) => ({ ...current, ...(persisted as object), ...(langFromUrl() ? { lang: langFromUrl()! } : {}) }),
+  }),
 )
 
 export const localeOf = (lang: Lang) => LANGS.find((l) => l.code === lang)!.locale
@@ -38,7 +59,7 @@ type Vars = Record<string, string | number>
 
 /** Translates outside React (always uses the current language). */
 export function translate(key: MessageKey, vars?: Vars, lang = useLang.getState().lang): string {
-  const msg: Msg = DICTS[lang][key] ?? en[key]
+  const msg: Msg = DICTS[lang]?.[key] ?? en[key]
   let text: string
   if (typeof msg === 'string') {
     text = msg

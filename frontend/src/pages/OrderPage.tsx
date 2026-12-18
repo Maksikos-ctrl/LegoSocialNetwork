@@ -9,11 +9,13 @@ import type { Order, OrderStatus, SetCard } from '../lib/types'
 import { formatDate, formatDateTime, formatPrice } from '../lib/format'
 import { useRefreshMe } from '../lib/useMe'
 import { useCart } from '../store/cart'
+import { PartSwatch } from '../components/Mosaic'
 import { useUi } from '../store/ui'
 import { SetImage } from '../components/SetImage'
 import { Confetti } from '../components/Confetti'
 import { Empty } from '../components/Empty'
 import { translate, useT, type MessageKey } from '../i18n'
+import { Seo } from '../components/Seo'
 
 const FLOW: { status: OrderStatus; label: MessageKey; icon: typeof Check }[] = [
   { status: 'PAID', label: 'order.paid', icon: CreditCard },
@@ -22,7 +24,7 @@ const FLOW: { status: OrderStatus; label: MessageKey; icon: typeof Check }[] = [
   { status: 'DELIVERED', label: 'order.delivered', icon: Check },
 ]
 
-const LABELS: Record<OrderStatus, MessageKey> = {
+export const ORDER_LABELS: Record<OrderStatus, MessageKey> = {
   PENDING_PAYMENT: 'order.pending', PAID: 'order.paid', ASSEMBLING: 'order.packing', SHIPPED: 'order.shipped', DELIVERED: 'order.delivered', CANCELLED: 'order.cancelled',
 }
 
@@ -36,7 +38,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
       'bg-amber-200 text-coal': status === 'PENDING_PAYMENT',
       'bg-brick-yellow text-coal': status === 'PAID' || status === 'ASSEMBLING',
     })}>
-      {t(LABELS[status])}
+      {t(ORDER_LABELS[status])}
     </span>
   )
 }
@@ -128,6 +130,7 @@ export default function OrderPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 pt-32">
+      <Seo title={t('seo.order')} noindex />
       {celebrate && <Confetti />}
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
         {celebrate && (
@@ -136,7 +139,7 @@ export default function OrderPage() {
           </motion.div>
         )}
         <h1 className="font-display text-4xl font-black">{celebrate ? t('order.placed') : t('order.title', { number: o.number })}</h1>
-        <p className="mt-2 text-black/55">
+        <p className="mt-2 text-black/60">
           {celebrate ? t('order.placedText', { number: o.number }) : formatDate(o.createdAt)}
         </p>
         {celebrate && o.pointsEarned > 0 && (
@@ -177,7 +180,7 @@ export default function OrderPage() {
                   <motion.div className="h-full bg-brick-green" initial={{ width: 0 }} animate={{ width: done ? '100%' : 0 }} transition={{ delay: 0.4 + i * 0.25, duration: 0.5 }} />
                 </div>
                 <p className={clsx('mt-2 text-xs font-semibold', done ? 'text-ink' : 'text-black/35')}>{t(f.label)}</p>
-                {at(f.status) && <p className="text-[11px] text-black/40">{formatDateTime(at(f.status)!)}</p>}
+                {at(f.status) && <p className="text-[11px] text-black/60">{formatDateTime(at(f.status)!)}</p>}
               </li>
             )
           })}
@@ -196,23 +199,28 @@ export default function OrderPage() {
       <div className="mt-10 rounded-[32px] bg-white p-6 ring-1 ring-black/5 sm:p-8">
         <ul className="divide-y divide-black/5">
           {o.items.map((it) => (
-            <li key={it.slug} className="flex items-center gap-4 py-3">
-              <Link to={`/sets/${it.slug}`} className="size-16 shrink-0 rounded-2xl bg-[#f6f3ec] p-1.5">
-                <SetImage src={it.imageUrl} alt={it.name} className="h-full w-full" />
-              </Link>
+            <li key={`${it.slug}-${it.setNumber}`} className="flex items-center gap-4 py-3">
+              {it.slug ? (
+                <Link to={`/sets/${it.slug}`} className="size-16 shrink-0 rounded-2xl bg-[#f6f3ec] p-1.5">
+                  <SetImage src={it.imageUrl} alt={it.name} className="h-full w-full" />
+                </Link>
+              ) : (
+                <span className="size-16 shrink-0 rounded-2xl bg-[#f6f3ec] p-3"><PartSwatch color="#9ba19d" className="h-full w-full" /></span>
+              )}
               <div className="flex-1">
-                <Link to={`/sets/${it.slug}`} className="font-semibold hover:underline">{it.name}</Link>
-                <p className="text-sm text-black/50">{it.quantity} × {formatPrice(it.unitPrice)}</p>
+                {it.slug ? <Link to={`/sets/${it.slug}`} className="font-semibold hover:underline">{it.name}</Link>
+                  : <span className="font-semibold">{it.name} <span className="text-sm font-normal text-black/60">#{it.setNumber}</span></span>}
+                <p className="text-sm text-black/60">{it.quantity} × {formatPrice(it.unitPrice)}</p>
               </div>
               <span className="font-semibold">{formatPrice(it.unitPrice * it.quantity)}</span>
             </li>
           ))}
         </ul>
         <dl className="mt-4 space-y-1.5 border-t border-black/5 pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-black/55">{t('common.items')}</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+          <div className="flex justify-between"><dt className="text-black/60">{t('common.items')}</dt><dd>{formatPrice(o.subtotal)}</dd></div>
           {o.discount > 0 && <div className="flex justify-between text-brick-green"><dt>{t('order.discountCode', { code: o.promoCode ?? '' })}</dt><dd>−{formatPrice(o.discount)}</dd></div>}
           {o.pointsDiscount > 0 && <div className="flex justify-between text-brick-green"><dt>{t('points.used', { count: o.pointsUsed })}</dt><dd>−{formatPrice(o.pointsDiscount)}</dd></div>}
-          <div className="flex justify-between"><dt className="text-black/55">{t('common.delivery')}</dt><dd>{o.shipping === 0 ? t('common.free') : formatPrice(o.shipping)}</dd></div>
+          <div className="flex justify-between"><dt className="text-black/60">{t('common.delivery')}</dt><dd>{o.shipping === 0 ? t('common.free') : formatPrice(o.shipping)}</dd></div>
           <div className="flex justify-between pt-2 font-display text-xl font-black"><dt>{t('common.total')}</dt><dd>{formatPrice(o.total)}</dd></div>
         </dl>
         <div className="mt-6 grid gap-4 rounded-2xl bg-black/[0.03] p-4 text-sm sm:grid-cols-2">
