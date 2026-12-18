@@ -9,34 +9,37 @@ import { formatDate, formatPrice } from '../lib/format'
 import { SetImage } from '../components/SetImage'
 import { Confetti } from '../components/Confetti'
 import { Empty } from '../components/Empty'
+import { useT, type MessageKey } from '../i18n'
 
-const FLOW: { status: OrderStatus; label: string }[] = [
-  { status: 'PAID', label: 'Paid' },
-  { status: 'ASSEMBLING', label: 'Packing' },
-  { status: 'SHIPPED', label: 'Shipped' },
-  { status: 'DELIVERED', label: 'Delivered' },
+const FLOW: { status: OrderStatus; label: MessageKey }[] = [
+  { status: 'PAID', label: 'order.paid' },
+  { status: 'ASSEMBLING', label: 'order.packing' },
+  { status: 'SHIPPED', label: 'order.shipped' },
+  { status: 'DELIVERED', label: 'order.delivered' },
 ]
 
-const LABELS: Record<OrderStatus, string> = {
-  PAID: 'Paid', ASSEMBLING: 'Packing', SHIPPED: 'Shipped', DELIVERED: 'Delivered', CANCELLED: 'Cancelled',
+const LABELS: Record<OrderStatus, MessageKey> = {
+  PAID: 'order.paid', ASSEMBLING: 'order.packing', SHIPPED: 'order.shipped', DELIVERED: 'order.delivered', CANCELLED: 'order.cancelled',
 }
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
+  const t = useT()
   return (
     <span className={clsx('chip py-1.5', status === 'CANCELLED' ? 'bg-black/10' : status === 'DELIVERED' ? 'bg-brick-green text-white' : 'bg-brick-yellow')}>
-      {LABELS[status]}
+      {t(LABELS[status])}
     </span>
   )
 }
 
 export default function OrderPage() {
+  const t = useT()
   const { number = '' } = useParams()
   const [params] = useSearchParams()
   const isNew = params.get('new') === '1'
   const { data: o, isLoading, isError } = useQuery({ queryKey: ['order', number], queryFn: () => api<Order>(`/orders/${number}`) })
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-6 pt-32"><div className="skeleton h-96" /></div>
-  if (isError || !o) return <div className="pt-32"><Empty title="Order not found" action={<Link to="/account" className="btn-primary">My orders</Link>} /></div>
+  if (isError || !o) return <div className="pt-32"><Empty title={t('order.notFound')} action={<Link to="/account" className="btn-primary">{t('order.myOrders')}</Link>} /></div>
 
   const current = FLOW.findIndex((f) => f.status === o.status)
 
@@ -49,9 +52,9 @@ export default function OrderPage() {
             <Check size={40} strokeWidth={3} />
           </motion.div>
         )}
-        <h1 className="font-display text-4xl font-black">{isNew ? 'Order placed!' : `Order ${o.number}`}</h1>
+        <h1 className="font-display text-4xl font-black">{isNew ? t('order.placed') : t('order.title', { number: o.number })}</h1>
         <p className="mt-2 text-black/55">
-          {isNew ? <>Your order number is <b className="text-ink">{o.number}</b>. We've already started packing it.</> : formatDate(o.createdAt)}
+          {isNew ? t('order.placedText', { number: o.number }) : formatDate(o.createdAt)}
         </p>
       </motion.div>
 
@@ -62,7 +65,7 @@ export default function OrderPage() {
               <div className="relative h-2 overflow-hidden rounded-full bg-black/10">
                 <motion.div className="h-full bg-brick-green" initial={{ width: 0 }} animate={{ width: i <= current ? '100%' : 0 }} transition={{ delay: 0.4 + i * 0.25, duration: 0.5 }} />
               </div>
-              <p className={clsx('mt-2 text-xs font-semibold', i <= current ? 'text-ink' : 'text-black/35')}>{f.label}</p>
+              <p className={clsx('mt-2 text-xs font-semibold', i <= current ? 'text-ink' : 'text-black/35')}>{t(f.label)}</p>
             </li>
           ))}
         </ol>
@@ -84,26 +87,26 @@ export default function OrderPage() {
           ))}
         </ul>
         <dl className="mt-4 space-y-1.5 border-t border-black/5 pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-black/55">Items</dt><dd>{formatPrice(o.subtotal)}</dd></div>
-          {o.discount > 0 && <div className="flex justify-between text-brick-green"><dt>Discount {o.promoCode}</dt><dd>−{formatPrice(o.discount)}</dd></div>}
-          <div className="flex justify-between"><dt className="text-black/55">Delivery</dt><dd>{o.shipping === 0 ? 'Free' : formatPrice(o.shipping)}</dd></div>
-          <div className="flex justify-between pt-2 font-display text-xl font-black"><dt>Total</dt><dd>{formatPrice(o.total)}</dd></div>
+          <div className="flex justify-between"><dt className="text-black/55">{t('common.items')}</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+          {o.discount > 0 && <div className="flex justify-between text-brick-green"><dt>{t('order.discountCode', { code: o.promoCode ?? '' })}</dt><dd>−{formatPrice(o.discount)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-black/55">{t('common.delivery')}</dt><dd>{o.shipping === 0 ? t('common.free') : formatPrice(o.shipping)}</dd></div>
+          <div className="flex justify-between pt-2 font-display text-xl font-black"><dt>{t('common.total')}</dt><dd>{formatPrice(o.total)}</dd></div>
         </dl>
         <div className="mt-6 grid gap-4 rounded-2xl bg-black/[0.03] p-4 text-sm sm:grid-cols-2">
           <div>
-            <p className="font-semibold">Delivery</p>
+            <p className="font-semibold">{t('common.delivery')}</p>
             <p className="text-black/60">{o.fullName}<br />{o.street}, {o.postalCode} {o.city}, {o.country}</p>
           </div>
           <div>
-            <p className="font-semibold">Payment</p>
-            <p className="text-black/60">Card •••• {o.paymentLast4}</p>
+            <p className="font-semibold">{t('common.payment')}</p>
+            <p className="text-black/60">{t('order.card', { last4: o.paymentLast4 })}</p>
           </div>
         </div>
       </div>
 
       <div className="mt-8 flex justify-center gap-3">
-        <Link to="/catalog" className="btn-yellow">Continue shopping</Link>
-        <Link to="/account" className="btn-ghost">All orders</Link>
+        <Link to="/catalog" className="btn-yellow">{t('order.continue')}</Link>
+        <Link to="/account" className="btn-ghost">{t('order.all')}</Link>
       </div>
     </div>
   )

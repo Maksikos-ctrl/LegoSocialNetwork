@@ -23,7 +23,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (users.existsByEmailIgnoreCase(req.email())) {
-            throw new BusinessException("An account with this email already exists");
+            throw new BusinessException("error.emailTaken");
         }
         var user = users.save(User.builder()
                 .email(req.email().trim().toLowerCase())

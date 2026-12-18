@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Fills an empty database with the demo catalog and an admin account. */
 @Slf4j
@@ -33,11 +34,11 @@ public class DataSeeder implements ApplicationRunner {
     private final PasswordEncoder encoder;
     private final AppProperties props;
 
-    record SeedTheme(String slug, String name, String tagline, String color) {}
+    record SeedTheme(String slug, String name, String tagline, String color, Map<String, String> taglineI18n) {}
 
     record SeedSet(String setNumber, String name, String theme, int releaseYear, int pieces, int minifigs, int ageMin,
                    BigDecimal price, BigDecimal salePrice, int stock, boolean featured, boolean exclusive,
-                   String description, String imageUrl) {}
+                   String description, String imageUrl, Map<String, String> descriptionI18n) {}
 
     record Seed(List<SeedTheme> themes, List<SeedSet> sets) {}
 
@@ -45,16 +46,19 @@ public class DataSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
         seedAdmin();
-        if (sets.count() > 0) return;
-
         Seed seed;
         try (var in = new ClassPathResource("data/catalog.json").getInputStream()) {
             seed = JsonMapper.builder().build().readValue(in, Seed.class);
         }
+        if (sets.count() > 0) {
+            backfillTranslations(seed);
+            return;
+        }
         var bySlug = new HashMap<String, Theme>();
         for (var t : seed.themes()) {
             var theme = themes.findBySlug(t.slug()).orElseGet(() -> themes.save(Theme.builder()
-                    .slug(t.slug()).name(t.name()).tagline(t.tagline()).color(t.color()).build()));
+                    .slug(t.slug()).name(t.name()).tagline(t.tagline()).color(t.color())
+                    .taglineI18n(new HashMap<>(orEmpty(t.taglineI18n()))).build()));
             bySlug.put(t.slug(), theme);
         }
         int i = 0;
@@ -75,12 +79,27 @@ public class DataSeeder implements ApplicationRunner {
                     .featured(s.featured())
                     .exclusive(s.exclusive())
                     .description(s.description())
+                    .descriptionI18n(new HashMap<>(orEmpty(s.descriptionI18n())))
                     .imageUrl(s.imageUrl())
                     // a deterministic "popularity" so the default sort looks sensible
                     .soldCount((s.featured() ? 500 : 100) + (s.pieces() % 97) * 3 + i)
                     .build());
         }
         log.info("Seeded {} themes and {} LEGO sets", seed.themes().size(), seed.sets().size());
+    }
+
+    /** Adds translations to a database seeded by an older version. Never overwrites existing ones. */
+    private void backfillTranslations(Seed seed) {
+        for (var t : seed.themes()) {
+            themes.findBySlug(t.slug()).ifPresent(theme -> orEmpty(t.taglineI18n()).forEach(theme.getTaglineI18n()::putIfAbsent));
+        }
+        for (var s : seed.sets()) {
+            sets.findBySetNumber(s.setNumber()).ifPresent(set -> orEmpty(s.descriptionI18n()).forEach(set.getDescriptionI18n()::putIfAbsent));
+        }
+    }
+
+    private static Map<String, String> orEmpty(Map<String, String> map) {
+        return map == null ? Map.of() : map;
     }
 
     private void seedAdmin() {

@@ -11,16 +11,18 @@ import { useCart } from '../store/cart'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
 import { SetImage } from '../components/SetImage'
+import { useT, type MessageKey } from '../i18n'
 
-const STEPS = ['Delivery', 'Payment', 'Done'] as const
+const STEPS = ['checkout.stepDelivery', 'checkout.stepPayment', 'checkout.stepDone'] as const
 
-const DELIVERY = [
-  { id: 'courier', label: 'Courier', note: '1–2 days', icon: Truck },
-  { id: 'express', label: 'Express', note: 'Today', icon: Zap },
-  { id: 'pickup', label: 'Pickup', note: 'Pickup point', icon: Store },
+const DELIVERY: { id: string; label: MessageKey; note: MessageKey; icon: typeof Truck }[] = [
+  { id: 'courier', label: 'checkout.courier', note: 'checkout.courierNote', icon: Truck },
+  { id: 'express', label: 'checkout.express', note: 'checkout.expressNote', icon: Zap },
+  { id: 'pickup', label: 'checkout.pickup', note: 'checkout.pickupNote', icon: Store },
 ]
 
 export default function Checkout() {
+  const t = useT()
   const { items, promoCode, setPromo, clear } = useCart()
   const user = useAuth((s) => s.user)
   const toast = useUi((s) => s.toast)
@@ -31,7 +33,7 @@ export default function Checkout() {
   const [promoInput, setPromoInput] = useState(promoCode)
   const [addr, setAddr] = useState({
     fullName: user ? `${user.firstName} ${user.lastName ?? ''}`.trim() : '',
-    phone: '', country: 'Germany', city: '', street: '', postalCode: '', deliveryMethod: 'courier',
+    phone: '', country: t('checkout.defaultCountry'), city: '', street: '', postalCode: '', deliveryMethod: 'courier',
   })
   const [card, setCard] = useState({ number: '', name: '', expiry: '', cvc: '' })
   const [flipped, setFlipped] = useState(false)
@@ -75,7 +77,7 @@ export default function Checkout() {
   if (items.length === 0) return placed.current ? null : <Navigate to="/catalog" replace />
 
   const q = quote.data
-  const shippingExtra = addr.deliveryMethod === 'express' ? 'Express delivery' : null
+  const shippingExtra = addr.deliveryMethod === 'express' ? t('checkout.expressDelivery') : null
 
   const applyPromo = () => {
     setPromo(promoInput.trim().toUpperCase())
@@ -91,7 +93,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
-      <h1 className="font-display text-4xl font-black sm:text-5xl">Checkout</h1>
+      <h1 className="font-display text-4xl font-black sm:text-5xl">{t('checkout.title')}</h1>
 
       <ol className="mt-8 flex max-w-lg items-center">
         {STEPS.map((s, i) => (
@@ -102,7 +104,7 @@ export default function Checkout() {
             >
               {i < step ? <Check size={16} strokeWidth={3} /> : i + 1}
             </motion.span>
-            <span className="text-sm font-semibold">{s}</span>
+            <span className="text-sm font-semibold">{t(s)}</span>
             {i < STEPS.length - 1 && (
               <span className="mx-3 h-0.5 flex-1 overflow-hidden rounded bg-black/10">
                 <motion.span className="block h-full bg-ink" animate={{ width: i < step ? '100%' : '0%' }} />
@@ -124,16 +126,16 @@ export default function Checkout() {
                 onSubmit={(e) => { e.preventDefault(); setStep(1) }}
                 className="space-y-6 rounded-[32px] bg-white p-6 ring-1 ring-black/5 sm:p-8"
               >
-                <h2 className="font-display text-xl font-bold">Delivery address</h2>
+                <h2 className="font-display text-xl font-bold">{t('checkout.address')}</h2>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {input('fullName', 'Full name')}
-                  {input('phone', 'Phone')}
-                  {input('country', 'Country')}
-                  {input('city', 'City')}
-                  {input('street', 'Street address', 'sm:col-span-2')}
-                  {input('postalCode', 'Postal code')}
+                  {input('fullName', t('checkout.fullName'))}
+                  {input('phone', t('checkout.phone'))}
+                  {input('country', t('checkout.country'))}
+                  {input('city', t('checkout.city'))}
+                  {input('street', t('checkout.street'), 'sm:col-span-2')}
+                  {input('postalCode', t('checkout.postal'))}
                 </div>
-                <h2 className="pt-2 font-display text-xl font-bold">Delivery method</h2>
+                <h2 className="pt-2 font-display text-xl font-bold">{t('checkout.method')}</h2>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {DELIVERY.map((d) => {
                     const active = addr.deliveryMethod === d.id
@@ -146,13 +148,13 @@ export default function Checkout() {
                       >
                         {active && <motion.span layoutId="delivery" className="absolute inset-0 rounded-3xl bg-brick-yellow/30" />}
                         <d.icon size={20} className="relative" />
-                        <p className="relative mt-3 font-semibold">{d.label}</p>
-                        <p className="relative text-sm text-black/50">{d.note}</p>
+                        <p className="relative mt-3 font-semibold">{t(d.label)}</p>
+                        <p className="relative text-sm text-black/50">{t(d.note)}</p>
                       </button>
                     )
                   })}
                 </div>
-                <button className="btn-primary w-full py-4 text-base sm:w-auto sm:px-10">Continue to payment</button>
+                <button className="btn-primary w-full py-4 text-base sm:w-auto sm:px-10">{t('checkout.toPayment')}</button>
               </motion.form>
             ) : (
               <motion.form
@@ -164,8 +166,8 @@ export default function Checkout() {
                 className="space-y-6 rounded-[32px] bg-white p-6 ring-1 ring-black/5 sm:p-8"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-xl font-bold">Pay by card</h2>
-                  <button type="button" className="text-sm font-medium text-black/50 hover:text-ink" onClick={() => setStep(0)}>← Back</button>
+                  <h2 className="font-display text-xl font-bold">{t('checkout.payByCard')}</h2>
+                  <button type="button" className="text-sm font-medium text-black/50 hover:text-ink" onClick={() => setStep(0)}>{t('checkout.back')}</button>
                 </div>
 
                 <div className="mx-auto w-full max-w-sm [perspective:1200px]">
@@ -182,8 +184,8 @@ export default function Checkout() {
                       </div>
                       <p className="relative font-mono text-xl tracking-[0.15em]">{formatCard(card.number) || '•••• •••• •••• ••••'}</p>
                       <div className="relative flex justify-between text-sm uppercase">
-                        <span>{card.name || 'Name on card'}</span>
-                        <span>{card.expiry || 'MM/YY'}</span>
+                        <span>{card.name || t('checkout.nameOnCard')}</span>
+                        <span>{card.expiry || t('checkout.mmyy')}</span>
                       </div>
                     </div>
                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#2b2520] to-ink shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">
@@ -195,7 +197,7 @@ export default function Checkout() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium">Card number</span>
+                    <span className="mb-1.5 block text-sm font-medium">{t('checkout.cardNumber')}</span>
                     <div className="relative">
                       <CreditCard size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30" />
                       <input className={clsx('input pl-11 font-mono', fieldErrors.cardNumber && 'border-brick-red')} inputMode="numeric" placeholder="4242 4242 4242 4242" value={formatCard(card.number)} onChange={(e) => setCard({ ...card, number: e.target.value.replace(/\D/g, '').slice(0, 19) })} required minLength={14} />
@@ -203,12 +205,12 @@ export default function Checkout() {
                     {fieldErrors.cardNumber && <span className="mt-1 block text-xs text-brick-red">{fieldErrors.cardNumber}</span>}
                   </label>
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium">Name on card</span>
+                    <span className="mb-1.5 block text-sm font-medium">{t('checkout.nameOnCard')}</span>
                     <input className="input uppercase" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} required />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">Expiry</span>
-                    <input className="input font-mono" placeholder="MM/YY" value={card.expiry} onChange={(e) => setCard({ ...card, expiry: formatExpiry(e.target.value) })} required minLength={5} />
+                    <span className="mb-1.5 block text-sm font-medium">{t('checkout.expiry')}</span>
+                    <input className="input font-mono" placeholder={t('checkout.mmyy')} value={card.expiry} onChange={(e) => setCard({ ...card, expiry: formatExpiry(e.target.value) })} required minLength={5} />
                   </label>
                   <label className="block">
                     <span className="mb-1.5 block text-sm font-medium">CVC</span>
@@ -216,11 +218,11 @@ export default function Checkout() {
                   </label>
                 </div>
                 <p className="rounded-2xl bg-black/5 px-4 py-3 text-xs text-black/55">
-                  Demo payment: no money is charged and the card number is not stored (only the last 4 digits are kept).
+                  {t('checkout.demo')}
                 </p>
                 <button className="btn-yellow w-full py-4 text-base" disabled={order.isPending}>
                   {order.isPending ? <LoaderCircle size={18} className="animate-spin" /> : null}
-                  Pay {q ? formatPrice(q.total) : ''}
+                  {t('checkout.pay', { amount: q ? formatPrice(q.total) : '' })}
                 </button>
               </motion.form>
             )}
@@ -229,7 +231,7 @@ export default function Checkout() {
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-[32px] bg-white p-6 ring-1 ring-black/5">
-            <h2 className="font-display text-lg font-bold">Your order</h2>
+            <h2 className="font-display text-lg font-bold">{t('checkout.yourOrder')}</h2>
             <ul className="mt-4 space-y-3">
               {items.map((i) => (
                 <li key={i.id} className="flex items-center gap-3">
@@ -246,20 +248,20 @@ export default function Checkout() {
             <div className="mt-6 flex gap-2">
               <label className="relative flex-1">
                 <Tag size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/30" />
-                <input className="input py-2.5 pl-10 uppercase" placeholder="Promo code" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+                <input className="input py-2.5 pl-10 uppercase" placeholder={t('checkout.promo')} value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
               </label>
-              <button type="button" className="btn-ghost px-4 py-2.5" onClick={applyPromo}>Apply</button>
+              <button type="button" className="btn-ghost px-4 py-2.5" onClick={applyPromo}>{t('checkout.apply')}</button>
             </div>
-            {promoCode && q && !q.promoCode && <p className="mt-2 text-xs text-brick-red">Promo code not found</p>}
-            {q?.promoCode && <p className="mt-2 text-xs font-medium text-brick-green">Code {q.promoCode} takes {q.promoPercent}% off</p>}
+            {promoCode && q && !q.promoCode && <p className="mt-2 text-xs text-brick-red">{t('checkout.promoNotFound')}</p>}
+            {q?.promoCode && <p className="mt-2 text-xs font-medium text-brick-green">{t('checkout.promoApplied', { code: q.promoCode, percent: q.promoPercent ?? 0 })}</p>}
 
             {q && (
               <dl className="mt-6 space-y-2 border-t border-black/5 pt-4 text-sm">
-                <Row label="Items" value={formatPrice(q.subtotal)} />
-                <AnimatePresence>{q.discount > 0 && <Row label="Discount" value={`−${formatPrice(q.discount)}`} accent />}</AnimatePresence>
-                <Row label={shippingExtra ?? 'Delivery'} value={q.shipping === 0 ? 'Free' : formatPrice(q.shipping)} />
+                <Row label={t('common.items')} value={formatPrice(q.subtotal)} />
+                <AnimatePresence>{q.discount > 0 && <Row label={t('common.discount')} value={`−${formatPrice(q.discount)}`} accent />}</AnimatePresence>
+                <Row label={shippingExtra ?? t('common.delivery')} value={q.shipping === 0 ? t('common.free') : formatPrice(q.shipping)} />
                 <div className="flex items-baseline justify-between pt-3">
-                  <dt className="font-semibold">Total</dt>
+                  <dt className="font-semibold">{t('common.total')}</dt>
                   <motion.dd key={q.total} initial={{ scale: 1.2, color: '#00852b' }} animate={{ scale: 1, color: '#14110f' }} className="font-display text-2xl font-black">
                     {formatPrice(q.total)}
                   </motion.dd>
@@ -267,7 +269,7 @@ export default function Checkout() {
               </dl>
             )}
             {q?.items.some((l) => l.quantity < (items.find((i) => i.id === l.setId)?.quantity ?? 0)) && (
-              <p className="mt-3 rounded-2xl bg-amber-100 px-3 py-2 text-xs text-amber-800">Some sets have less stock than you have in your cart. <Link to="/catalog" className="underline">Update your cart</Link>.</p>
+              <p className="mt-3 rounded-2xl bg-amber-100 px-3 py-2 text-xs text-amber-800">{t('checkout.lowStock')} <Link to="/catalog" className="underline">{t('checkout.updateCart')}</Link>.</p>
             )}
           </div>
         </aside>

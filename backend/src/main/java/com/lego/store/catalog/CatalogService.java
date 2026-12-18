@@ -3,6 +3,7 @@ package com.lego.store.catalog;
 import com.lego.store.catalog.CatalogDtos.*;
 import com.lego.store.common.NotFoundException;
 import com.lego.store.common.PageResponse;
+import com.lego.store.config.LocaleConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -58,11 +59,12 @@ public class CatalogService {
     }
 
     public SetDetails details(String slug) {
-        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Set not found"));
+        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("error.setNotFound"));
         int year = Year.now().getValue();
         var related = sets.findByThemeIdAndIdNotOrderByRatingDesc(set.getTheme().getId(), set.getId(), PageRequest.of(0, 8))
                 .stream().map(s -> SetCard.of(s, year)).toList();
-        return new SetDetails(SetCard.of(set, year), set.getDescription(), related);
+        return new SetDetails(SetCard.of(set, year),
+                LocaleConfig.localized(set.getDescription(), set.getDescriptionI18n()), related);
     }
 
     public List<SetCard> featured(int limit) {

@@ -4,85 +4,155 @@
    "slug": "star-wars",
    "name": "Star Wars",
    "tagline": "A galaxy far, far away, brick by brick",
-   "color": "#facc15"
+   "color": "#facc15",
+   "taglineI18n": {
+    "sk": "Ďaleká galaxia, kocka po kocke",
+    "cs": "Předaleká galaxie, kostka po kostce",
+    "ru": "Далёкая-далёкая галактика из кубиков"
+   }
   },
   {
    "slug": "technic",
    "name": "Technic",
    "tagline": "Real engineering: gears, motors and suspension",
-   "color": "#f97316"
+   "color": "#f97316",
+   "taglineI18n": {
+    "sk": "Skutočná technika: ozubené kolesá, motory a podvozky",
+    "cs": "Skutečná technika: ozubená kola, motory a podvozky",
+    "ru": "Настоящая инженерия: шестерни, моторы, подвеска"
+   }
   },
   {
    "slug": "icons",
    "name": "Icons",
    "tagline": "Legendary models for adult collectors",
-   "color": "#a855f7"
+   "color": "#a855f7",
+   "taglineI18n": {
+    "sk": "Legendárne modely pre dospelých zberateľov",
+    "cs": "Legendární modely pro dospělé sběratele",
+    "ru": "Легендарные модели для взрослых коллекционеров"
+   }
   },
   {
    "slug": "harry-potter",
    "name": "Harry Potter",
    "tagline": "The wizarding world of Hogwarts",
-   "color": "#b45309"
+   "color": "#b45309",
+   "taglineI18n": {
+    "sk": "Čarodejnícky svet Rokfortu",
+    "cs": "Kouzelnický svět Bradavic",
+    "ru": "Волшебный мир Хогвартса"
+   }
   },
   {
    "slug": "marvel",
    "name": "Marvel",
    "tagline": "Superheroes and their headquarters",
-   "color": "#ef4444"
+   "color": "#ef4444",
+   "taglineI18n": {
+    "sk": "Superhrdinovia a ich základne",
+    "cs": "Superhrdinové a jejich základny",
+    "ru": "Супергерои и их базы"
+   }
   },
   {
    "slug": "ideas",
    "name": "Ideas",
    "tagline": "Sets dreamed up by fans",
-   "color": "#22c55e"
+   "color": "#22c55e",
+   "taglineI18n": {
+    "sk": "Sety, ktoré vymysleli fanúšikovia",
+    "cs": "Sety, které vymysleli fanoušci",
+    "ru": "Наборы, придуманные фанатами"
+   }
   },
   {
    "slug": "city",
    "name": "City",
    "tagline": "Life in the big city",
-   "color": "#3b82f6"
+   "color": "#3b82f6",
+   "taglineI18n": {
+    "sk": "Život vo veľkom meste",
+    "cs": "Život ve velkém městě",
+    "ru": "Жизнь большого города"
+   }
   },
   {
    "slug": "ninjago",
    "name": "Ninjago",
    "tagline": "Ninjas, dragons and neon streets",
-   "color": "#10b981"
+   "color": "#10b981",
+   "taglineI18n": {
+    "sk": "Nindžovia, draky a neónové ulice",
+    "cs": "Nindžové, draci a neonové ulice",
+    "ru": "Ниндзя, драконы и неоновые улицы"
+   }
   },
   {
    "slug": "architecture",
    "name": "Architecture",
    "tagline": "The world's great buildings in miniature",
-   "color": "#64748b"
+   "color": "#64748b",
+   "taglineI18n": {
+    "sk": "Slávne stavby sveta v miniatúre",
+    "cs": "Slavné stavby světa v miniatuře",
+    "ru": "Великие здания мира в миниатюре"
+   }
   },
   {
    "slug": "speed-champions",
    "name": "Speed Champions",
    "tagline": "Race cars to scale",
-   "color": "#dc2626"
+   "color": "#dc2626",
+   "taglineI18n": {
+    "sk": "Pretekárske autá v mierke",
+    "cs": "Závodní auta v měřítku",
+    "ru": "Гоночные болиды в масштабе"
+   }
   },
   {
    "slug": "botanicals",
    "name": "Botanicals",
    "tagline": "Flowers that never wilt",
-   "color": "#ec4899"
+   "color": "#ec4899",
+   "taglineI18n": {
+    "sk": "Kvety, ktoré nikdy nezvädnú",
+    "cs": "Květiny, které nikdy nezvadnou",
+    "ru": "Цветы, которые никогда не завянут"
+   }
   },
   {
    "slug": "disney",
    "name": "Disney",
    "tagline": "Fairytale castles and heroes",
-   "color": "#6366f1"
+   "color": "#6366f1",
+   "taglineI18n": {
+    "sk": "Rozprávkové zámky a hrdinovia",
+    "cs": "Pohádkové zámky a hrdinové",
+    "ru": "Сказочные замки и герои"
+   }
   },
   {
    "slug": "friends",
    "name": "Friends",
    "tagline": "Heartlake City and its people",
-   "color": "#f472b6"
+   "color": "#f472b6",
+   "taglineI18n": {
+    "sk": "Heartlake City a jeho obyvatelia",
+    "cs": "Heartlake City a jeho obyvatelé",
+    "ru": "Хартлейк-Сити и его жители"
+   }
   },
   {
    "slug": "minecraft",
    "name": "Minecraft",
    "tagline": "Pixel worlds made real",
-   "color": "#84cc16"
+   "color": "#84cc16",
+   "taglineI18n": {
+    "sk": "Pixelové svety naživo",
+    "cs": "Pixelové světy naživo",
+    "ru": "Пиксельные миры в реальности"
+   }
   }
  ],
  "sets": [
@@ -100,7 +170,12 @@
    "featured": true,
    "exclusive": true,
    "description": "A huge Ultimate Collector Series walker with opening troop bays, a posable neck and head, and 9 minifigures including Luke Skywalker with his grappling hook.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75313-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75313-1.jpg",
+   "descriptionI18n": {
+    "sk": "Obrovský kráčajúci stroj zo série Ultimate Collector Series s otváracími priestormi pre vojakov, pohyblivým krkom a hlavou a 9 minifigúrkami vrátane Luka Skywalkera s lanom.",
+    "cs": "Obrovský kráčející stroj ze série Ultimate Collector Series s otevíracími prostory pro vojáky, pohyblivým krkem a hlavou a 9 minifigurkami včetně Luka Skywalkera s lanem.",
+    "ru": "Огромный шагоход из серии Ultimate Collector Series: открывающиеся десантные отсеки, подвижная шея и голова, 9 минифигурок, включая Люка Скайуокера с тросом."
+   }
   },
   {
    "setNumber": "75192-1",
@@ -116,7 +191,12 @@
    "featured": true,
    "exclusive": true,
    "description": "The most famous ship in the galaxy at UCS scale: removable hull panels, a detailed interior and two interchangeable crews.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75192-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75192-1.jpg",
+   "descriptionI18n": {
+    "sk": "Najslávnejšia loď galaxie v mierke UCS: odnímateľné panely trupu, detailný interiér a dve vymeniteľné posádky.",
+    "cs": "Nejslavnější loď galaxie v měřítku UCS: odnímatelné panely trupu, detailní interiér a dvě vyměnitelné posádky.",
+    "ru": "Самый известный корабль галактики в масштабе UCS: снимаемые панели корпуса, детализированный интерьер и две сменные команды экипажа."
+   }
   },
   {
    "setNumber": "75355-1",
@@ -132,7 +212,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A collector's T-65 starfighter with opening S-foils, retractable landing gear and a display stand with a nameplate.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75355-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75355-1.jpg",
+   "descriptionI18n": {
+    "sk": "Zberateľská stíhačka T-65 s rozkladacími krídlami, zaťahovacím podvozkom a stojanom so štítkom.",
+    "cs": "Sběratelská stíhačka T-65 s rozkládacími křídly, zatahovacím podvozkem a stojanem se štítkem.",
+    "ru": "Коллекционный истребитель T-65 с раскрывающимися крыльями, выдвижным шасси и подставкой с табличкой."
+   }
   },
   {
    "setNumber": "75331-1",
@@ -148,7 +233,12 @@
    "featured": false,
    "exclusive": true,
    "description": "The Mandalorian's ship with a carbonite chamber, engines and a cockpit with room for Grogu.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75331-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75331-1.jpg",
+   "descriptionI18n": {
+    "sk": "Loď Mandaloriana s komorou na karbonit, motormi a kokpitom, do ktorého sa zmestí Grogu.",
+    "cs": "Loď Mandaloriana s komorou na karbonit, motory a kokpitem, do kterého se vejde Grogu.",
+    "ru": "Корабль Мандалорца с отсеком для карбонита, двигателями и кабиной, в которой помещается Грогу."
+   }
   },
   {
    "setNumber": "75367-1",
@@ -164,7 +254,12 @@
    "featured": true,
    "exclusive": true,
    "description": "The Republic's Star Destroyer, over a meter long, with a hidden hangar and a command bridge.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75367-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75367-1.jpg",
+   "descriptionI18n": {
+    "sk": "Hviezdny destruktor Republiky dlhý vyše metra so skrytým hangárom a veliteľským mostíkom.",
+    "cs": "Hvězdný destruktor Republiky dlouhý přes metr se skrytým hangárem a velitelským můstkem.",
+    "ru": "Звёздный разрушитель Республики длиной более метра, со скрытым ангаром и мостиком."
+   }
   },
   {
    "setNumber": "75375-1",
@@ -180,7 +275,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A compact Falcon for your shelf: accurate shape and lots of detail in a modest size.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75375-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75375-1.jpg",
+   "descriptionI18n": {
+    "sk": "Kompaktný Falcon do poličky: presný tvar a veľa detailov v malej veľkosti.",
+    "cs": "Kompaktní Falcon do poličky: přesný tvar a spousta detailů v malé velikosti.",
+    "ru": "Компактная версия Сокола для полки: точная форма и много деталей при скромном размере."
+   }
   },
   {
    "setNumber": "75348-1",
@@ -196,7 +296,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Two ships for dynamic battles: a Mandalorian fighter and a TIE Interceptor.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75348-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75348-1.jpg",
+   "descriptionI18n": {
+    "sk": "Dve lode na dynamické bitky: mandalorianska stíhačka a TIE Interceptor.",
+    "cs": "Dvě lodě pro dynamické bitvy: mandalorianská stíhačka a TIE Interceptor.",
+    "ru": "Два корабля для динамичных сражений: истребитель мандалорцев и TIE-перехватчик."
+   }
   },
   {
    "setNumber": "75341-1",
@@ -212,7 +317,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Luke's iconic X-34 landspeeder on a display stand with Luke and Obi-Wan.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/75341-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/75341-1.jpg",
+   "descriptionI18n": {
+    "sk": "Lukov legendárny speeder X-34 na stojane s Lukom a Obi-Wanom.",
+    "cs": "Lukův legendární speeder X-34 na stojanu s Lukem a Obi-Wanem.",
+    "ru": "Легендарный спидер X-34 на подставке с Люком и Оби-Ваном."
+   }
   },
   {
    "setNumber": "42143-1",
@@ -228,7 +338,12 @@
    "featured": true,
    "exclusive": true,
    "description": "A 1:8 scale supercar with a V12, 8-speed gearbox and butterfly doors.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42143-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42143-1.jpg",
+   "descriptionI18n": {
+    "sk": "Superšport v mierke 1:8 s motorom V12, 8-stupňovou prevodovkou a dverami typu motýlie krídla.",
+    "cs": "Supersport v měřítku 1:8 s motorem V12, 8stupňovou převodovkou a dveřmi typu motýlí křídla.",
+    "ru": "Суперкар в масштабе 1:8 с V12, 8-ступенчатой коробкой передач и открывающимися дверями-бабочками."
+   }
   },
   {
    "setNumber": "42115-1",
@@ -244,7 +359,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A hybrid supercar with a working gearbox, movable spoiler and V12 engine.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42115-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42115-1.jpg",
+   "descriptionI18n": {
+    "sk": "Hybridný superšport s funkčnou prevodovkou, pohyblivým spojlerom a motorom V12.",
+    "cs": "Hybridní supersport s funkční převodovkou, pohyblivým spoilerem a motorem V12.",
+    "ru": "Гибридный суперкар с работающей коробкой передач, рабочим спойлером и двигателем V12."
+   }
   },
   {
    "setNumber": "42141-1",
@@ -260,7 +380,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A 1:8 scale Formula 1 car with a V6 engine, differential and push-rod suspension.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42141-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42141-1.jpg",
+   "descriptionI18n": {
+    "sk": "Monopost Formuly 1 v mierke 1:8 s motorom V6, diferenciálom a zavesením push-rod.",
+    "cs": "Monopost Formule 1 v měřítku 1:8 s motorem V6, diferenciálem a zavěšením push-rod.",
+    "ru": "Болид Формулы-1 в масштабе 1:8 с двигателем V6, дифференциалом и подвеской push-rod."
+   }
   },
   {
    "setNumber": "42100-1",
@@ -276,7 +401,12 @@
    "featured": false,
    "exclusive": true,
    "description": "A giant excavator with app control and seven motors.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42100-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42100-1.jpg",
+   "descriptionI18n": {
+    "sk": "Obrovský bager ovládaný cez aplikáciu so siedmimi motormi.",
+    "cs": "Obrovský bagr ovládaný přes aplikaci se sedmi motory.",
+    "ru": "Гигантский экскаватор с управлением через приложение и семью моторами."
+   }
   },
   {
    "setNumber": "42171-1",
@@ -292,7 +422,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A faithful replica of the 2023 Mercedes car with a working V6 and steering.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42171-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42171-1.jpg",
+   "descriptionI18n": {
+    "sk": "Verná replika monopostu Mercedes z roku 2023 s funkčným V6 a riadením.",
+    "cs": "Věrná replika monopostu Mercedes z roku 2023 s funkčním V6 a řízením.",
+    "ru": "Точная копия болида Mercedes 2023 года с работающим V6 и рулевым управлением."
+   }
   },
   {
    "setNumber": "42156-1",
@@ -308,7 +443,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The Le Mans hypercar with a V6, all-wheel drive and its wingless aerodynamics.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/42156-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/42156-1.jpg",
+   "descriptionI18n": {
+    "sk": "Hypercar z Le Mans s V6, pohonom všetkých kolies a aerodynamikou bez zadného krídla.",
+    "cs": "Hypercar z Le Mans s V6, pohonem všech kol a aerodynamikou bez zadního křídla.",
+    "ru": "Гиперкар Ле-Мана с V6, полным приводом и аэродинамикой без заднего антикрыла."
+   }
   },
   {
    "setNumber": "10497-1",
@@ -324,7 +464,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A reimagined 1979 classic for LEGO's 90th anniversary: a spaceship, a rover and four astronauts.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10497-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10497-1.jpg",
+   "descriptionI18n": {
+    "sk": "Nová verzia klasiky z roku 1979 k 90. výročiu LEGO: vesmírna loď, vozidlo a štyria astronauti.",
+    "cs": "Nová verze klasiky z roku 1979 k 90. výročí LEGO: vesmírná loď, vozidlo a čtyři astronauti.",
+    "ru": "Переиздание классики 1979 года к 90-летию LEGO: космический корабль, ровер и четыре астронавта."
+   }
   },
   {
    "setNumber": "10294-1",
@@ -340,7 +485,12 @@
    "featured": true,
    "exclusive": true,
    "description": "A 1.35 m cross-section of the liner: engine room, grand staircase and smoking room.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10294-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10294-1.jpg",
+   "descriptionI18n": {
+    "sk": "Model zaoceánskej lode dlhý 1,35 m v reze: strojovňa, veľké schodisko a fajčiareň.",
+    "cs": "Model zaoceánské lodi dlouhý 1,35 m v řezu: strojovna, velké schodiště a kuřárna.",
+    "ru": "Модель лайнера длиной 1,35 м в разрезе: машинное отделение, парадная лестница и курительный салон."
+   }
   },
   {
    "setNumber": "10305-1",
@@ -356,7 +506,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A medieval castle with a drawbridge, secret passages and 22 minifigures.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10305-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10305-1.jpg",
+   "descriptionI18n": {
+    "sk": "Stredoveký hrad s padacím mostom, tajnými chodbami a 22 minifigúrkami.",
+    "cs": "Středověký hrad s padacím mostem, tajnými chodbami a 22 minifigurkami.",
+    "ru": "Средневековый замок с подъёмным мостом, тайными ходами и 22 минифигурками."
+   }
   },
   {
    "setNumber": "10300-1",
@@ -372,7 +527,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The DeLorean from all three films, with flip-down wheels and a flux capacitor.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10300-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10300-1.jpg",
+   "descriptionI18n": {
+    "sk": "DeLorean zo všetkých troch filmov so sklápacími kolesami a tokovým kondenzátorom.",
+    "cs": "DeLorean ze všech tří filmů se sklápěcími koly a tokovým kondenzátorem.",
+    "ru": "DeLorean из всех трёх фильмов с откидывающимися колёсами и конденсатором потока."
+   }
   },
   {
    "setNumber": "10318-1",
@@ -388,7 +548,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The supersonic airliner, over a meter long, with a drooping nose and retractable landing gear.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10318-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10318-1.jpg",
+   "descriptionI18n": {
+    "sk": "Nadzvukové lietadlo dlhé vyše metra so sklápacím nosom a zaťahovacím podvozkom.",
+    "cs": "Nadzvukové letadlo dlouhé přes metr se sklopným nosem a zatahovacím podvozkem.",
+    "ru": "Сверхзвуковой лайнер длиной более метра с опускающимся носом и убирающимся шасси."
+   }
   },
   {
    "setNumber": "10326-1",
@@ -404,7 +569,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A modular building with a brontosaurus skeleton, an observatory and a gem exhibit.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10326-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10326-1.jpg",
+   "descriptionI18n": {
+    "sk": "Modulárna budova s kostrou brontosaura, observatóriom a výstavou drahokamov.",
+    "cs": "Modulární budova s kostrou brontosaura, observatoří a výstavou drahokamů.",
+    "ru": "Модульное здание со скелетом бронтозавра, обсерваторией и выставкой драгоценностей."
+   }
   },
   {
    "setNumber": "10297-1",
@@ -420,7 +590,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The fifteenth modular building: a hotel, an art gallery and a flower shop.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10297-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10297-1.jpg",
+   "descriptionI18n": {
+    "sk": "Pätnásta modulárna budova: hotel, galéria a kvetinárstvo.",
+    "cs": "Patnáctá modulární budova: hotel, galerie a květinářství.",
+    "ru": "Пятнадцатый модульный дом серии: отель, художественная галерея и цветочная лавка."
+   }
   },
   {
    "setNumber": "71043-1",
@@ -436,7 +611,12 @@
    "featured": true,
    "exclusive": true,
    "description": "Microscale Hogwarts with the Great Hall, Room of Requirement, Chamber of Secrets and 27 microfigures.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/71043-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/71043-1.jpg",
+   "descriptionI18n": {
+    "sk": "Rokfort v mikromierke s Veľkou sieňou, Núdzovou miestnosťou, Tajomnou komnatou a 27 mikrofigúrkami.",
+    "cs": "Bradavice v mikroměřítku s Velkou síní, Komnatou nejvyšší potřeby, Tajemnou komnatou a 27 mikrofigurkami.",
+    "ru": "Микромасштабный Хогвартс с Большим залом, Выручай-комнатой, Тайной комнатой и 27 микрофигурками."
+   }
   },
   {
    "setNumber": "76419-1",
@@ -452,7 +632,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Hogwarts together with its grounds: the boathouse, the Whomping Willow and Hagrid's hut.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76419-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76419-1.jpg",
+   "descriptionI18n": {
+    "sk": "Rokfort aj s okolím: lodenica, Vŕba mlátička a Hagridova chatrč.",
+    "cs": "Bradavice i s okolím: loděnice, Vrba mlátička a Hagridova hájenka.",
+    "ru": "Хогвартс вместе с окрестностями: лодочный сарай, Гремучая ива и хижина Хагрида."
+   }
   },
   {
    "setNumber": "76417-1",
@@ -468,7 +653,12 @@
    "featured": false,
    "exclusive": true,
    "description": "Gringotts with a dragon, underground vaults and Diagon Alley.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76417-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76417-1.jpg",
+   "descriptionI18n": {
+    "sk": "Banka Gringottovcov s drakom, podzemnými trezormi a Šikmou uličkou.",
+    "cs": "Banka Gringottovi s drakem, podzemními trezory a Příčnou ulicí.",
+    "ru": "Банк Гринготтс с драконом, подземными хранилищами и Косым переулком."
+   }
   },
   {
    "setNumber": "76405-1",
@@ -484,7 +674,12 @@
    "featured": true,
    "exclusive": true,
    "description": "The Hogwarts Express locomotive, over a meter long, with Platform 9¾.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76405-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76405-1.jpg",
+   "descriptionI18n": {
+    "sk": "Rokfortský expres dlhý vyše metra s nástupišťom 9¾.",
+    "cs": "Spěšný vlak do Bradavic dlouhý přes metr s nástupištěm 9¾.",
+    "ru": "Паровоз Хогвартс-экспресс длиной более метра с платформой 9¾."
+   }
   },
   {
    "setNumber": "76435-1",
@@ -500,7 +695,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The Great Hall with floating candles, the Sorting Hat and the house tables.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76435-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76435-1.jpg",
+   "descriptionI18n": {
+    "sk": "Veľká sieň s plávajúcimi sviečkami, Triediacim klobúkom a stolmi fakúlt.",
+    "cs": "Velká síň s plovoucími svíčkami, Moudrým kloboukem a stoly kolejí.",
+    "ru": "Большой зал с парящими свечами, распределяющей шляпой и столами факультетов."
+   }
   },
   {
    "setNumber": "76269-1",
@@ -516,7 +716,12 @@
    "featured": true,
    "exclusive": true,
    "description": "Avengers Tower, 90 cm tall, with 31 minifigures: the biggest team of heroes in a single set.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76269-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76269-1.jpg",
+   "descriptionI18n": {
+    "sk": "Veža Avengers vysoká 90 cm s 31 minifigúrkami: najväčší tím hrdinov v jednom sete.",
+    "cs": "Věž Avengers vysoká 90 cm s 31 minifigurkami: největší tým hrdinů v jednom setu.",
+    "ru": "Башня Мстителей высотой 90 см и 31 минифигурка — самая большая команда героев в одном наборе."
+   }
   },
   {
    "setNumber": "76210-1",
@@ -532,7 +737,12 @@
    "featured": false,
    "exclusive": true,
    "description": "A 50 cm Hulkbuster with posable joints and a cockpit for Iron Man.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76210-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76210-1.jpg",
+   "descriptionI18n": {
+    "sk": "Brnenie Hulkbuster vysoké 50 cm s pohyblivými kĺbmi a kokpitom pre Iron Mana.",
+    "cs": "Brnění Hulkbuster vysoké 50 cm s pohyblivými klouby a kokpitem pro Iron Mana.",
+    "ru": "Броня Халкбастер высотой 50 см с подвижными суставами и кабиной для Железного человека."
+   }
   },
   {
    "setNumber": "76178-1",
@@ -548,7 +758,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The Daily Bugle offices, 82 cm tall, with 25 minifigures from the Spider-Man universe.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76178-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76178-1.jpg",
+   "descriptionI18n": {
+    "sk": "Redakcia Daily Bugle vysoká 82 cm a 25 minifigúrok zo sveta Spider-Mana.",
+    "cs": "Redakce Daily Bugle vysoká 82 cm a 25 minifigurek ze světa Spider-Mana.",
+    "ru": "Офис газеты «Дейли Бьюгл» высотой 82 см и 25 минифигурок из мира Человека-паука."
+   }
   },
   {
    "setNumber": "76261-1",
@@ -564,7 +779,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The final battle from No Way Home with three Spider-Men.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76261-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76261-1.jpg",
+   "descriptionI18n": {
+    "sk": "Záverečná bitka z filmu Bez domova s tromi Spider-Manmi.",
+    "cs": "Závěrečná bitva z filmu Bez domova se třemi Spider-Many.",
+    "ru": "Финальная битва из фильма «Нет пути домой» с тремя Человеками-пауками."
+   }
   },
   {
    "setNumber": "21323-1",
@@ -580,7 +800,12 @@
    "featured": false,
    "exclusive": true,
    "description": "A grand piano with working keys, pedals and a motor for automatic play.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21323-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21323-1.jpg",
+   "descriptionI18n": {
+    "sk": "Klavír s funkčnými klávesmi, pedálmi a motorom na automatické hranie.",
+    "cs": "Klavír s funkčními klávesami, pedály a motorem pro automatické hraní.",
+    "ru": "Рояль с работающими клавишами, педалями и мотором для автоматической игры."
+   }
   },
   {
    "setNumber": "21318-1",
@@ -596,7 +821,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A tree house built with plant-based botanical elements and swappable foliage.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21318-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21318-1.jpg",
+   "descriptionI18n": {
+    "sk": "Domček na strome z rastlinných dielikov s vymeniteľným lístím.",
+    "cs": "Domek na stromě z rostlinných dílků s vyměnitelným listím.",
+    "ru": "Домик на дереве из ботанических элементов на растительной основе со сменной листвой."
+   }
   },
   {
    "setNumber": "21333-1",
@@ -612,7 +842,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A 3D take on The Starry Night with a Van Gogh minifigure and easel.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21333-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21333-1.jpg",
+   "descriptionI18n": {
+    "sk": "3D verzia Hviezdnej noci a minifigúrka Van Gogha so stojanom.",
+    "cs": "3D verze Hvězdné noci a minifigurka Van Gogha se stojanem.",
+    "ru": "3D-версия «Звёздной ночи» и минифигурка Ван Гога с мольбертом."
+   }
   },
   {
    "setNumber": "21338-1",
@@ -628,7 +863,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A cozy forest cabin with a removable roof, a fireplace and a lake.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21338-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21338-1.jpg",
+   "descriptionI18n": {
+    "sk": "Útulná chata v lese so snímateľnou strechou, krbom a jazerom.",
+    "cs": "Útulná chata v lese se snímatelnou střechou, krbem a jezerem.",
+    "ru": "Уютный лесной домик со съёмной крышей, камином и озером."
+   }
   },
   {
    "setNumber": "21348-1",
@@ -644,7 +884,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A Dungeons & Dragons adventure: a red dragon, a dwarven fortress and six heroes.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21348-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21348-1.jpg",
+   "descriptionI18n": {
+    "sk": "Dobrodružstvo Dungeons & Dragons: červený drak, trpasličia pevnosť a šesť hrdinov.",
+    "cs": "Dobrodružství Dungeons & Dragons: rudý drak, trpasličí pevnost a šest hrdinů.",
+    "ru": "Приключение по D&D: красный дракон, гномья крепость и шесть героев."
+   }
   },
   {
    "setNumber": "60337-1",
@@ -660,7 +905,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A Powered Up high-speed train with remote control, a dining car and a station.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/60337-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/60337-1.jpg",
+   "descriptionI18n": {
+    "sk": "Rýchlovlak Powered Up s ovládačom, jedálenským vozňom a stanicou.",
+    "cs": "Rychlovlak Powered Up s ovladačem, jídelním vozem a nádražím.",
+    "ru": "Скоростной поезд на Powered Up с пультом, вагоном-рестораном и вокзалом."
+   }
   },
   {
    "setNumber": "60380-1",
@@ -676,7 +926,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A city block with a beauty salon, a hotel, a cafe and a concert stage.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/60380-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/60380-1.jpg",
+   "descriptionI18n": {
+    "sk": "Mestská štvrť so salónom krásy, hotelom, kaviarňou a koncertným pódiom.",
+    "cs": "Městská čtvrť se salonem krásy, hotelem, kavárnou a koncertním pódiem.",
+    "ru": "Квартал с салоном красоты, отелем, кафе и концертной площадкой."
+   }
   },
   {
    "setNumber": "71799-1",
@@ -692,7 +947,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A three-story market with a food court, little shops and 21 minifigures.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/71799-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/71799-1.jpg",
+   "descriptionI18n": {
+    "sk": "Trojposchodový trh s food courtom, obchodíkmi a 21 minifigúrkami.",
+    "cs": "Třípatrový trh s food courtem, obchůdky a 21 minifigurkami.",
+    "ru": "Трёхэтажный рынок с фуд-кортом, магазинчиками и 21 минифигуркой."
+   }
   },
   {
    "setNumber": "71741-1",
@@ -708,7 +968,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The 10th anniversary NINJAGO set: gardens, a pagoda and plenty of Easter eggs.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/71741-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/71741-1.jpg",
+   "descriptionI18n": {
+    "sk": "Výročný set k 10 rokom Ninjago: záhrady, pagoda a množstvo odkazov.",
+    "cs": "Výroční set k 10 letům Ninjago: zahrady, pagoda a spousta odkazů.",
+    "ru": "Юбилейный набор к 10-летию Ninjago: сады, пагода и множество отсылок."
+   }
   },
   {
    "setNumber": "21058-1",
@@ -724,7 +989,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A cross-section of the pyramid with its inner chambers and the surrounding complex.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21058-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21058-1.jpg",
+   "descriptionI18n": {
+    "sk": "Pyramída v reze s vnútornými komorami a okolitým komplexom.",
+    "cs": "Pyramida v řezu s vnitřními komorami a okolním komplexem.",
+    "ru": "Пирамида в разрезе с внутренними камерами и окружающим комплексом."
+   }
   },
   {
    "setNumber": "21060-1",
@@ -740,7 +1010,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Japan's Himeji Castle with cherry trees in bloom.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21060-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21060-1.jpg",
+   "descriptionI18n": {
+    "sk": "Japonský hrad Himedži s rozkvitnutými sakurami.",
+    "cs": "Japonský hrad Himedži s rozkvetlými sakurami.",
+    "ru": "Японский замок Химэдзи с цветущей сакурой."
+   }
   },
   {
    "setNumber": "21054-1",
@@ -756,7 +1031,12 @@
    "featured": false,
    "exclusive": false,
    "description": "The White House with all its wings and gardens.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21054-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21054-1.jpg",
+   "descriptionI18n": {
+    "sk": "Biely dom so všetkými krídlami a záhradami.",
+    "cs": "Bílý dům se všemi křídly a zahradami.",
+    "ru": "Белый дом со всеми крыльями и садами."
+   }
   },
   {
    "setNumber": "76916-1",
@@ -772,7 +1052,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Porsche's LMDh endurance prototype with a driver.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76916-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76916-1.jpg",
+   "descriptionI18n": {
+    "sk": "Pretekársky prototyp Porsche triedy LMDh s jazdcom.",
+    "cs": "Závodní prototyp Porsche třídy LMDh s jezdcem.",
+    "ru": "Гоночный прототип Porsche для класса LMDh с пилотом."
+   }
   },
   {
    "setNumber": "76918-1",
@@ -788,7 +1073,12 @@
    "featured": false,
    "exclusive": false,
    "description": "Two McLarens from different eras in one box.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/76918-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/76918-1.jpg",
+   "descriptionI18n": {
+    "sk": "Dva McLareny z rôznych období v jednej krabici.",
+    "cs": "Dva McLareny z různých období v jedné krabici.",
+    "ru": "Два McLaren разных эпох в одной коробке."
+   }
   },
   {
    "setNumber": "10280-1",
@@ -804,7 +1094,12 @@
    "featured": true,
    "exclusive": false,
    "description": "A bouquet of roses, asters and snapdragons that never needs watering.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10280-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10280-1.jpg",
+   "descriptionI18n": {
+    "sk": "Kytica ruží, astier a papuľky, ktorú netreba polievať.",
+    "cs": "Kytice růží, astrů a hledíků, kterou není třeba zalévat.",
+    "ru": "Букет из роз, астр и львиного зева, который не нужно поливать."
+   }
   },
   {
    "setNumber": "10311-1",
@@ -820,7 +1115,12 @@
    "featured": false,
    "exclusive": false,
    "description": "An orchid in a blue pot with realistic roots and buds.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10311-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10311-1.jpg",
+   "descriptionI18n": {
+    "sk": "Orchidea v modrom kvetináči s realistickými koreňmi a púčikmi.",
+    "cs": "Orchidej v modrém květináči s realistickými kořeny a poupaty.",
+    "ru": "Орхидея в голубом горшке с реалистичными корнями и бутонами."
+   }
   },
   {
    "setNumber": "10281-1",
@@ -836,7 +1136,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A bonsai with a swappable canopy: green leaves or pink cherry blossoms.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/10281-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/10281-1.jpg",
+   "descriptionI18n": {
+    "sk": "Bonsaj s vymeniteľnou korunou: zelené listy alebo ružové kvety sakury.",
+    "cs": "Bonsaj s vyměnitelnou korunou: zelené listy nebo růžové květy sakury.",
+    "ru": "Бонсай со сменной кроной: зелёные листья или розовые цветы сакуры."
+   }
   },
   {
    "setNumber": "43222-1",
@@ -852,7 +1157,12 @@
    "featured": true,
    "exclusive": true,
    "description": "The Disney 100 castle with a ballroom, bedrooms and fireworks over the towers.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/43222-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/43222-1.jpg",
+   "descriptionI18n": {
+    "sk": "Zámok k 100. výročiu Disney s plesovou sálou, spálňami a ohňostrojom nad vežami.",
+    "cs": "Zámek ke 100. výročí Disney s plesovým sálem, ložnicemi a ohňostrojem nad věžemi.",
+    "ru": "Замок к 100-летию Disney с бальным залом, спальнями и фейерверком над башнями."
+   }
   },
   {
    "setNumber": "41704-1",
@@ -868,7 +1178,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A three-story building with a cafe, a hair salon and a rooftop apartment.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/41704-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/41704-1.jpg",
+   "descriptionI18n": {
+    "sk": "Trojposchodová budova s kaviarňou, kaderníctvom a bytom na streche.",
+    "cs": "Třípatrová budova s kavárnou, kadeřnictvím a bytem na střeše.",
+    "ru": "Трёхэтажное здание с кафе, парикмахерской и квартирой на крыше."
+   }
   },
   {
    "setNumber": "21265-1",
@@ -884,7 +1199,12 @@
    "featured": false,
    "exclusive": false,
    "description": "A Minecraft crafting table that hides a whole world with Steve and Alex inside.",
-   "imageUrl": "https://cdn.rebrickable.com/media/sets/21265-1.jpg"
+   "imageUrl": "https://cdn.rebrickable.com/media/sets/21265-1.jpg",
+   "descriptionI18n": {
+    "sk": "Pracovný stôl z Minecraftu, v ktorom sa skrýva celý svet so Stevom a Alex.",
+    "cs": "Pracovní stůl z Minecraftu, ve kterém se skrývá celý svět se Stevem a Alex.",
+    "ru": "Верстак из Minecraft, внутри которого спрятан целый мир со Стивом и Алекс."
+   }
   }
  ]
 }

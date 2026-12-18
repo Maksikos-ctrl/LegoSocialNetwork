@@ -13,6 +13,8 @@ import { SetImage } from '../components/SetImage'
 import { Reveal, SectionTitle } from '../components/Reveal'
 import { CountUp } from '../components/CountUp'
 import { useUi } from '../store/ui'
+import { useRecent } from '../store/recent'
+import { useT } from '../i18n'
 
 const floating = [
   { color: '#e3000b', studs: 2, top: '8%', left: '4%', w: 80, r: -18, depth: 120 },
@@ -31,12 +33,14 @@ export default function Home() {
       <ThemesBento />
       <PromoBanner />
       <DealsSection />
+      <RecentSection />
       <Benefits />
     </>
   )
 }
 
 function Hero() {
+  const t = useT()
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const imgY = useTransform(scrollYProgress, [0, 1], [0, 160])
@@ -45,7 +49,7 @@ function Hero() {
   const { data: featured } = useFeatured(4)
   const { data: facets } = useFacets()
   const hero = featured?.[0]
-  const words = ['Build', 'your', 'legends']
+  const words = [t('home.title1'), t('home.title2'), t('home.title3')]
 
   return (
     <section ref={ref} className="relative overflow-hidden pb-20 pt-32 sm:pt-40">
@@ -62,7 +66,7 @@ function Hero() {
             className="chip mb-6 bg-white py-1.5 pl-1.5 pr-4 text-sm shadow-sm ring-1 ring-black/5"
           >
             <span className="rounded-full bg-brick-red px-2 py-0.5 text-white">NEW</span>
-            Winter 2026 collection is here
+            {t('home.badge')}
           </motion.span>
           <h1 className="font-display text-[clamp(2.8rem,8vw,6.5rem)] font-black leading-[0.92] tracking-tight">
             {words.map((w, i) => (
@@ -84,20 +88,20 @@ function Hero() {
             transition={{ delay: 0.6 }}
             className="mt-6 max-w-lg text-lg text-black/60"
           >
-            Star Wars, Technic, Icons, Harry Potter and a dozen more themes. Genuine sets with free delivery over €99.
+            {t('home.subtitle')}
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }} className="mt-8 flex flex-wrap gap-3">
             <Link to="/catalog" className="btn-primary px-8 py-4 text-base">
-              Shop the catalog <ArrowRight size={18} />
+              {t('home.shop')} <ArrowRight size={18} />
             </Link>
             <Link to="/catalog?onSale=true" className="btn-ghost px-8 py-4 text-base">
-              <BadgePercent size={18} /> Up to 15% off
+              <BadgePercent size={18} /> {t('home.upTo')}
             </Link>
           </motion.div>
           <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-12 flex gap-10">
-            <Stat label="sets" value={<CountUp to={facets?.themes.reduce((n, t) => n + t.setCount, 0) ?? 0} />} />
-            <Stat label="themes" value={<CountUp to={facets?.themes.length ?? 0} />} />
-            <Stat label="pieces in the biggest set" value={<CountUp to={facets?.maxPieces ?? 0} />} />
+            <Stat label={t('home.statSets')} value={<CountUp to={facets?.themes.reduce((n, th) => n + th.setCount, 0) ?? 0} />} />
+            <Stat label={t('home.statThemes')} value={<CountUp to={facets?.themes.length ?? 0} />} />
+            <Stat label={t('home.statPieces')} value={<CountUp to={facets?.maxPieces ?? 0} />} />
           </motion.dl>
         </motion.div>
 
@@ -182,13 +186,14 @@ function ThemeMarquee() {
 }
 
 function FeaturedSection() {
+  const t = useT()
   const { data, isLoading } = useFeatured(8)
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
       <SectionTitle
-        eyebrow="Bestsellers"
-        title="Sets everyone dreams of"
-        action={<Link to="/catalog" className="btn-ghost">Full catalog <ArrowRight size={16} /></Link>}
+        eyebrow={t('home.bestEyebrow')}
+        title={t('home.bestTitle')}
+        action={<Link to="/catalog" className="btn-ghost">{t('home.fullCatalog')} <ArrowRight size={16} /></Link>}
       />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? Array.from({ length: 8 }, (_, i) => <SetCardSkeleton key={i} />) : data?.map((s, i) => <SetCard key={s.id} set={s} index={i} />)}
@@ -198,18 +203,19 @@ function FeaturedSection() {
 }
 
 function ThemesBento() {
+  const t = useT()
   const { data: themes } = useThemes()
   const top = themes?.slice(0, 6) ?? []
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
-      <SectionTitle eyebrow="Themes" title="Pick your universe" action={<Link to="/themes" className="btn-ghost">All themes <ArrowRight size={16} /></Link>} />
+      <SectionTitle eyebrow={t('home.themesEyebrow')} title={t('home.themesTitle')} action={<Link to="/themes" className="btn-ghost">{t('home.allThemes')} <ArrowRight size={16} /></Link>} />
       <div className="grid auto-rows-[180px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {top.map((t, i) => (
-          <Reveal key={t.slug} delay={i * 0.06} className={i === 0 ? 'sm:col-span-2 sm:row-span-2' : i === 3 ? 'lg:col-span-2' : ''}>
+        {top.map((th, i) => (
+          <Reveal key={th.slug} delay={i * 0.06} className={i === 0 ? 'sm:col-span-2 sm:row-span-2' : i === 3 ? 'lg:col-span-2' : ''}>
             <Link
-              to={`/catalog?theme=${t.slug}`}
+              to={`/catalog?theme=${th.slug}`}
               className="group relative flex h-full flex-col justify-end overflow-hidden rounded-[32px] p-6 text-white"
-              style={{ background: t.color }}
+              style={{ background: th.color }}
             >
               <div className="studs absolute inset-0 opacity-60 mix-blend-overlay" />
               <motion.div
@@ -218,9 +224,9 @@ function ThemesBento() {
               >
                 <Brick color="#ffffff" studs={2} className="w-full opacity-30" />
               </motion.div>
-              <span className="relative text-sm font-semibold text-white/80">{t.setCount} sets</span>
-              <h3 className={`relative font-display font-black leading-none drop-shadow ${i === 0 ? 'text-5xl' : 'text-2xl'}`}>{t.name}</h3>
-              <p className="relative mt-2 max-w-xs text-sm text-white/85">{t.tagline}</p>
+              <span className="relative text-sm font-semibold text-white/80">{t('common.sets', { count: th.setCount })}</span>
+              <h3 className={`relative font-display font-black leading-none drop-shadow ${i === 0 ? 'text-5xl' : 'text-2xl'}`}>{th.name}</h3>
+              <p className="relative mt-2 max-w-xs text-sm text-white/85">{th.tagline}</p>
               <span className="absolute bottom-6 right-6 grid size-11 place-items-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45">
                 <ArrowRight size={18} />
               </span>
@@ -233,6 +239,7 @@ function ThemesBento() {
 }
 
 function PromoBanner() {
+  const t = useT()
   const toast = useUi((s) => s.toast)
   const [copied, setCopied] = useState(false)
   const copy = async () => {
@@ -242,7 +249,7 @@ function PromoBanner() {
       /* clipboard may be unavailable */
     }
     setCopied(true)
-    toast('Promo code WELCOME15 copied')
+    toast(t('home.promoCopied'))
     setTimeout(() => setCopied(false), 2000)
   }
   return (
@@ -263,8 +270,8 @@ function PromoBanner() {
           ))}
           <div className="relative max-w-xl">
             <Gift size={40} />
-            <h2 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">15% off your first order</h2>
-            <p className="mt-3 text-lg text-white/85">Enter the code at checkout. Valid on every set, exclusives included.</p>
+            <h2 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">{t('home.promoTitle')}</h2>
+            <p className="mt-3 text-lg text-white/85">{t('home.promoText')}</p>
             <motion.button whileTap={{ scale: 0.95 }} onClick={copy} className="mt-8 inline-flex items-center gap-3 rounded-2xl border-2 border-dashed border-white/70 bg-white/10 px-6 py-4 font-display text-xl font-black tracking-widest backdrop-blur">
               WELCOME15 <Copy size={18} className={copied ? 'text-brick-yellow' : ''} />
             </motion.button>
@@ -276,6 +283,7 @@ function PromoBanner() {
 }
 
 function DealsSection() {
+  const t = useT()
   const { data } = useQuery({
     queryKey: ['deals'],
     queryFn: () => api<Page<SetCardType>>('/sets', { query: { onSale: true, size: 4, sort: 'rating' } }),
@@ -283,7 +291,7 @@ function DealsSection() {
   if (!data?.content.length) return null
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
-      <SectionTitle eyebrow="Deals" title="Deals of the week" action={<Link to="/catalog?onSale=true" className="btn-ghost">All deals <ArrowRight size={16} /></Link>} />
+      <SectionTitle eyebrow={t('home.dealsEyebrow')} title={t('home.dealsTitle')} action={<Link to="/catalog?onSale=true" className="btn-ghost">{t('home.allDeals')} <ArrowRight size={16} /></Link>} />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {data.content.map((s, i) => <SetCard key={s.id} set={s} index={i} />)}
       </div>
@@ -291,11 +299,30 @@ function DealsSection() {
   )
 }
 
+function RecentSection() {
+  const t = useT()
+  const items = useRecent((s) => s.items)
+  if (items.length < 2) return null
+  return (
+    <section className="mx-auto max-w-7xl px-6 pt-28">
+      <SectionTitle eyebrow={t('home.recentEyebrow')} title={t('home.recentTitle')} />
+      <div className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-6 [scrollbar-width:none]">
+        {items.map((s, i) => (
+          <div key={s.id} className="w-[280px] shrink-0 snap-start">
+            <SetCard set={s} index={i} />
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Benefits() {
+  const t = useT()
   const items = [
-    { icon: Truck, title: 'Free delivery', text: 'On orders over €99, by courier or to a pickup point' },
-    { icon: ShieldCheck, title: 'Genuine sets only', text: 'Sealed boxes straight from the distributor' },
-    { icon: RotateCcw, title: '30-day returns', text: 'Not a fit? Get your money back, no questions asked' },
+    { icon: Truck, title: t('home.b1Title'), text: t('home.b1Text') },
+    { icon: ShieldCheck, title: t('home.b2Title'), text: t('home.b2Text') },
+    { icon: RotateCcw, title: t('home.b3Title'), text: t('home.b3Text') },
   ]
   return (
     <section className="mx-auto grid max-w-7xl gap-4 px-6 pt-28 md:grid-cols-3">

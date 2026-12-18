@@ -83,14 +83,14 @@ public class OrderService {
     public OrderView myOrder(String number, User customer) {
         return orders.findByNumberAndCustomerId(number, customer.getId())
                 .map(OrderView::of)
-                .orElseThrow(() -> new NotFoundException("Order not found"));
+                .orElseThrow(() -> new NotFoundException("error.orderNotFound"));
     }
 
     private Map<Long, LegoSet> loadSets(List<CartLine> lines) {
         var ids = lines.stream().map(CartLine::setId).collect(Collectors.toSet());
         var found = sets.findAllById(ids).stream().collect(Collectors.toMap(LegoSet::getId, Function.identity()));
         if (found.size() != ids.size()) {
-            throw new NotFoundException("Some sets in your cart are no longer available");
+            throw new NotFoundException("error.setsUnavailable");
         }
         return found;
     }
@@ -104,7 +104,7 @@ public class OrderService {
             int qty = line.quantity();
             if (qty > set.getStock()) {
                 if (strict) {
-                    throw new BusinessException("\"" + set.getName() + "\": only " + set.getStock() + " left in stock");
+                    throw new BusinessException("error.lowStock", set.getName(), set.getStock());
                 }
                 qty = Math.max(set.getStock(), 0);
             }
@@ -116,7 +116,7 @@ public class OrderService {
 
         var promo = findPromo(promoCode);
         if (strict && promoCode != null && !promoCode.isBlank() && promo.isEmpty()) {
-            throw new BusinessException("Promo code not found");
+            throw new BusinessException("error.promoNotFound");
         }
         BigDecimal discount = promo
                 .map(p -> percentOf(lines, p.percent()))

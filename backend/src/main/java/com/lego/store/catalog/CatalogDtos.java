@@ -1,5 +1,6 @@
 package com.lego.store.catalog;
 
+import com.lego.store.config.LocaleConfig;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -10,7 +11,8 @@ public final class CatalogDtos {
 
     public record ThemeView(Long id, String slug, String name, String tagline, String color, long setCount) {
         static ThemeView of(Theme t, long count) {
-            return new ThemeView(t.getId(), t.getSlug(), t.getName(), t.getTagline(), t.getColor(), count);
+            return new ThemeView(t.getId(), t.getSlug(), t.getName(),
+                    LocaleConfig.localized(t.getTagline(), t.getTaglineI18n()), t.getColor(), count);
         }
     }
 

@@ -8,15 +8,18 @@ import { useUi } from '../store/ui'
 import { useAuth } from '../store/auth'
 import { useWishlist } from '../store/wishlist'
 import { Brick } from './Brick'
+import { useT, type MessageKey } from '../i18n'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
-const links = [
-  { to: '/catalog', label: 'Catalog' },
-  { to: '/catalog?onSale=true', label: 'Deals' },
-  { to: '/catalog?sort=newest', label: 'New' },
-  { to: '/themes', label: 'Themes' },
+const links: { to: string; label: MessageKey }[] = [
+  { to: '/catalog', label: 'nav.catalog' },
+  { to: '/catalog?onSale=true', label: 'nav.deals' },
+  { to: '/catalog?sort=newest', label: 'nav.new' },
+  { to: '/themes', label: 'nav.themes' },
 ]
 
 export function Navbar() {
+  const t = useT()
   const count = useCartCount()
   const pulse = useUi((s) => s.cartPulse)
   const openCart = useUi((s) => s.setCartOpen)
@@ -58,7 +61,7 @@ export function Navbar() {
             scrolled ? 'bg-white/80 shadow-lg shadow-black/5 ring-1 ring-black/5 backdrop-blur-xl' : 'bg-transparent',
           )}
         >
-          <Link to="/" className="group flex items-center gap-2" aria-label="BrickHouse home">
+          <Link to="/" className="group flex items-center gap-2" aria-label={t('nav.home')}>
             <motion.div whileHover={{ rotate: -12, scale: 1.1 }} className="w-9">
               <Brick studs={2} />
             </motion.div>
@@ -72,7 +75,7 @@ export function Navbar() {
                 to={l.to}
                 className="relative rounded-full px-4 py-2 text-sm font-medium text-black/70 transition hover:text-ink"
               >
-                {l.label}
+                {t(l.label)}
               </NavLink>
             ))}
           </nav>
@@ -83,17 +86,18 @@ export function Navbar() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sets or item numbers"
+                placeholder={t('nav.search')}
                 className="w-full rounded-full bg-black/5 py-2.5 pl-11 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brick-yellow"
               />
             </label>
           </form>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <IconLink to="/wishlist" label="Wishlist" badge={wishCount}>
+            <div className="hidden sm:block"><LanguageSwitcher /></div>
+            <IconLink to="/wishlist" label={t('nav.wishlist')} badge={wishCount}>
               <Heart size={20} />
             </IconLink>
-            <IconLink to={user ? '/account' : '/login'} label={user ? 'Account' : 'Sign in'}>
+            <IconLink to={user ? '/account' : '/login'} label={user ? t('nav.account') : t('nav.signIn')}>
               <User size={20} />
             </IconLink>
             <motion.button
@@ -103,12 +107,12 @@ export function Navbar() {
               transition={{ duration: 0.5 }}
               onClick={() => openCart(true)}
               className="relative flex items-center gap-2 rounded-full bg-ink py-2.5 pl-4 pr-5 text-sm font-semibold text-white"
-              aria-label="Open cart"
+              aria-label={t('nav.openCart')}
             >
               <ShoppingBag size={18} />
               <span className="tabular-nums">{count}</span>
             </motion.button>
-            <button className="grid size-10 place-items-center rounded-full lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Menu">
+            <button className="grid size-10 place-items-center rounded-full lg:hidden" onClick={() => setMobileOpen(true)} aria-label={t('nav.menu')}>
               <Menu size={22} />
             </button>
           </div>
@@ -124,14 +128,14 @@ export function Navbar() {
             exit={{ clipPath: 'circle(0% at 95% 4%)' }}
             transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
           >
-            <button className="ml-auto grid size-12 place-items-center rounded-full bg-ink text-white" onClick={() => setMobileOpen(false)} aria-label="Close menu">
+            <button className="ml-auto grid size-12 place-items-center rounded-full bg-ink text-white" onClick={() => setMobileOpen(false)} aria-label={t('nav.closeMenu')}>
               <X />
             </button>
             <form onSubmit={submit} className="mt-6">
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search sets" className="input bg-white/70" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('nav.searchShort')} className="input bg-white/70" />
             </form>
             <nav className="mt-8 flex flex-col gap-2">
-              {[...links, { to: '/wishlist', label: 'Wishlist' }, { to: user ? '/account' : '/login', label: user ? 'Account' : 'Sign in' }].map((l, i) => (
+              {[...links.map((l) => ({ to: l.to, label: t(l.label) })), { to: '/wishlist', label: t('nav.wishlist') }, { to: user ? '/account' : '/login', label: user ? t('nav.account') : t('nav.signIn') }].map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
                   <Link to={l.to} onClick={() => setMobileOpen(false)} className="font-display text-4xl font-black">
                     {l.label}
@@ -139,6 +143,7 @@ export function Navbar() {
                 </motion.div>
               ))}
             </nav>
+            <div className="mt-auto pt-8"><LanguageSwitcher variant="list" /></div>
           </motion.div>
         )}
       </AnimatePresence>

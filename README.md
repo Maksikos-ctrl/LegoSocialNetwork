@@ -44,6 +44,10 @@ To work against Postgres, start just the database with `docker compose up postgr
 
 **Buying.** The cart is stored in the browser, and the server recalculates it (`POST /cart/quote`): prices, stock, promo code and delivery (€4.99, free over €99). Placing an order (`POST /orders`) checks stock, deducts it and stores a snapshot of the prices. Payment is a demo: only the last 4 digits of the card are stored.
 
+**Languages.** The site is available in English (default), Slovak, Czech and Russian. On the first visit the language is picked from the browser settings, and visitors can switch it in the header. The choice is remembered. Prices and dates are formatted for the selected language. The frontend sends `Accept-Language`, and the API answers in that language: error and validation messages come from `messages_*.properties`, and set descriptions and theme taglines come from translations stored in the database. UI texts live in `frontend/src/i18n/` (`en.ts`, `sk.ts`, `cs.ts`, `ru.ts`). TypeScript checks that every language has every key. To add a language, add a dictionary, list it in `i18n/index.ts` and add a `messages_xx.properties` file.
+
+**Extras.** The home page shows recently viewed sets, and set pages have a share button (native share sheet on phones, copy link elsewhere).
+
 **Promo codes:** `BRICK10` (10% off) and `WELCOME15` (15% off). Configure them in `application.yml`.
 
 **Default admin:** `admin@brickhouse.dev` / `admin12345` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`). Admins can create, update and delete sets through `/admin/sets`.

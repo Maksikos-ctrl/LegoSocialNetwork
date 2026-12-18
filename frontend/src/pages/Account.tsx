@@ -4,13 +4,15 @@ import { motion } from 'motion/react'
 import { LogOut, Package } from 'lucide-react'
 import { api } from '../lib/api'
 import type { Order } from '../lib/types'
-import { formatDate, formatPrice, plural } from '../lib/format'
+import { formatDate, formatPrice } from '../lib/format'
 import { useAuth } from '../store/auth'
 import { SetImage } from '../components/SetImage'
 import { Empty } from '../components/Empty'
 import { StatusBadge } from './OrderPage'
+import { useT } from '../i18n'
 
 export default function Account() {
+  const t = useT()
   const user = useAuth((s) => s.user)!
   const logout = useAuth((s) => s.logout)
   const navigate = useNavigate()
@@ -22,20 +24,20 @@ export default function Account() {
     <div className="mx-auto max-w-5xl px-6 pt-32">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/40">Account</p>
-          <h1 className="font-display text-4xl font-black sm:text-5xl">Hi, {user.firstName}!</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/40">{t('account.eyebrow')}</p>
+          <h1 className="font-display text-4xl font-black sm:text-5xl">{t('account.hi', { name: user.firstName })}</h1>
           <p className="mt-2 text-black/50">{user.email}</p>
         </div>
         <button className="btn-ghost" onClick={() => { logout(); navigate('/') }}>
-          <LogOut size={16} /> Sign out
+          <LogOut size={16} /> {t('account.signOut')}
         </button>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {[
-          { label: plural(orders?.length ?? 0, 'order', 'orders'), value: orders?.length ?? 0, bg: 'bg-brick-yellow' },
-          { label: plural(pieces, 'set bought', 'sets bought'), value: pieces, bg: 'bg-brick-blue text-white' },
-          { label: 'spent', value: formatPrice(spent), bg: 'bg-brick-red text-white' },
+          { label: t('account.orders', { count: orders?.length ?? 0 }), value: orders?.length ?? 0, bg: 'bg-brick-yellow' },
+          { label: t('account.setsBought', { count: pieces }), value: pieces, bg: 'bg-brick-blue text-white' },
+          { label: t('account.spent'), value: formatPrice(spent), bg: 'bg-brick-red text-white' },
         ].map((s, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }} className={`rounded-[28px] p-6 ${s.bg}`}>
             <p className="font-display text-3xl font-black">{s.value}</p>
@@ -44,11 +46,11 @@ export default function Account() {
         ))}
       </div>
 
-      <h2 className="mt-14 font-display text-2xl font-bold">My orders</h2>
+      <h2 className="mt-14 font-display text-2xl font-bold">{t('account.myOrders')}</h2>
       {isLoading ? (
         <div className="mt-6 space-y-4">{[0, 1].map((i) => <div key={i} className="skeleton h-32" />)}</div>
       ) : !orders?.length ? (
-        <Empty title="No orders yet" text="Time to build something great." action={<Link to="/catalog" className="btn-yellow">Browse the catalog</Link>} />
+        <Empty title={t('account.noOrders')} text={t('account.noOrdersText')} action={<Link to="/catalog" className="btn-yellow">{t('common.browseCatalog')}</Link>} />
       ) : (
         <div className="mt-6 space-y-4">
           {orders.map((o, i) => (

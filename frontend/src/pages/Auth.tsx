@@ -9,8 +9,10 @@ import type { AuthResponse } from '../lib/types'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
 import { Brick } from '../components/Brick'
+import { useT } from '../i18n'
 
 export default function Auth({ mode }: { mode: 'login' | 'register' }) {
+  const t = useT()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/account'
@@ -27,7 +29,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
       }),
     onSuccess: (res) => {
       login(res.token, res.user)
-      toast(mode === 'login' ? `Welcome back, ${res.user.firstName}!` : `Welcome, ${res.user.firstName}!`)
+      toast(mode === 'login' ? t('auth.welcomeBack', { name: res.user.firstName }) : t('auth.welcome', { name: res.user.firstName }))
       navigate(from, { replace: true })
     },
     onError: (e) => {
@@ -70,9 +72,9 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
         ))}
         <div className="absolute left-10 top-10 max-w-xs text-white">
           <h2 className="font-display text-4xl font-black leading-tight">
-            {mode === 'login' ? 'Good to see you again' : 'Build your account'}
+            {mode === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}
           </h2>
-          <p className="mt-3 text-white/75">Track orders, write reviews and save your wishlist.</p>
+          <p className="mt-3 text-white/75">{t('auth.text')}</p>
         </div>
       </div>
 
@@ -81,7 +83,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           {(['login', 'register'] as const).map((m) => (
             <Link key={m} to={m === 'login' ? '/login' : '/register'} state={location.state} className="relative flex-1 rounded-full py-2.5 text-center text-sm font-semibold">
               {mode === m && <motion.span layoutId="auth-tab" className="absolute inset-0 rounded-full bg-white shadow" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />}
-              <span className="relative">{m === 'login' ? 'Sign in' : 'Sign up'}</span>
+              <span className="relative">{m === 'login' ? t('auth.signIn') : t('auth.signUp')}</span>
             </Link>
           ))}
         </div>
@@ -90,13 +92,13 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           <AnimatePresence initial={false}>
             {mode === 'register' && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="grid grid-cols-2 gap-3 overflow-hidden">
-                {field('firstName', 'First name', 'text', 'given-name')}
-                {field('lastName', 'Last name', 'text', 'family-name')}
+                {field('firstName', t('auth.firstName'), 'text', 'given-name')}
+                {field('lastName', t('auth.lastName'), 'text', 'family-name')}
               </motion.div>
             )}
           </AnimatePresence>
-          {field('email', 'Email', 'email', 'email')}
-          {field('password', 'Password', 'password', mode === 'login' ? 'current-password' : 'new-password')}
+          {field('email', t('auth.email'), 'email', 'email')}
+          {field('password', t('auth.password'), 'password', mode === 'login' ? 'current-password' : 'new-password')}
           <AnimatePresence>
             {errors.form && (
               <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: [0, -8, 8, -4, 0] }} exit={{ opacity: 0 }} className="rounded-2xl bg-brick-red/10 px-4 py-3 text-sm font-medium text-brick-red">
@@ -106,7 +108,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           </AnimatePresence>
           <button className="btn-primary w-full py-4 text-base" disabled={mutation.isPending}>
             {mutation.isPending && <LoaderCircle size={18} className="animate-spin" />}
-            {mode === 'login' ? 'Sign in' : 'Create account'}
+            {mode === 'login' ? t('auth.signIn') : t('auth.create')}
           </button>
         </form>
       </motion.div>
