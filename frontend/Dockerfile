@@ -1,4 +1,5 @@
-FROM node:22-alpine AS build
+# static files are the same on every CPU: build them natively, only nginx is per-platform
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
