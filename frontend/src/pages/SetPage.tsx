@@ -1,0 +1,284 @@
+import { useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
+import { ArrowLeft, Baby, Calendar, Heart, Puzzle, ShieldCheck, ShoppingBag, Star, Truck, Users } from 'lucide-react'
+import clsx from 'clsx'
+import { api, ApiError } from '../lib/api'
+import { useSet } from '../lib/queries'
+import type { Page, Review } from '../lib/types'
+import { formatDate, formatNumber, plural } from '../lib/format'
+import { SetImage } from '../components/SetImage'
+import { Price } from '../components/Price'
+import { Stars } from '../components/Stars'
+import { QuantityStepper } from '../components/QuantityStepper'
+import { SetCard } from '../components/SetCard'
+import { SectionTitle } from '../components/Reveal'
+import { Empty } from '../components/Empty'
+import { useAddToCart } from '../components/useAddToCart'
+import { useWishlist } from '../store/wishlist'
+import { useAuth } from '../store/auth'
+import { useUi } from '../store/ui'
+
+export default function SetPage() {
+  const { slug = '' } = useParams()
+  const { data, isLoading, isError } = useSet(slug)
+  const [qty, setQty] = useState(1)
+  const imgRef = useRef<HTMLDivElement>(null)
+  const addToCart = useAddToCart()
+  const liked = useWishlist((s) => (data ? s.items.some((i) => i.id === data.set.id) : false))
+  const toggleWish = useWishlist((s) => s.toggle)
+
+  // magnifier: image follows the cursor while zoomed
+  const [zoom, setZoom] = useState(false)
+  const ox = useSpring(useMotionValue(0.5), { stiffness: 300, damping: 30 })
+  const oy = useSpring(useMotionValue(0.5), { stiffness: 300, damping: 30 })
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 pt-32 lg:grid-cols-2">
+        <div className="skeleton aspect-square" />
+        <div className="space-y-4">
+          <div className="skeleton h-6 w-32" />
+          <div className="skeleton h-12 w-3/4" />
+          <div className="skeleton h-24 w-full" />
+        </div>
+      </div>
+    )
+  }
+  if (isError || !data) {
+    return <div className="pt-32"><Empty title="Набор не найден" text="Возможно, он снят с продажи." action={<Link to="/catalog" className="btn-primary">В каталог</Link>} /></div>
+  }
+
+  const { set, description, related } = data
+  const specs = [
+    { icon: Puzzle, label: 'Деталей', value: formatNumber(set.pieces) },
+    { icon: Users, label: 'Минифигурок', value: set.minifigs || '—' },
+    { icon: Baby, label: 'Возраст', value: `${set.ageMin}+` },
+    { icon: Calendar, label: 'Год выпуска', value: set.releaseYear },
+  ]
+
+  return (
+    <div className="pt-28">
+      <div className="mx-auto max-w-7xl px-6">
+        <Link to="/catalog" className="inline-flex items-center gap-2 text-sm font-medium text-black/50 hover:text-ink">
+          <ArrowLeft size={16} /> Каталог
+        </Link>
+
+        <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative aspect-square cursor-zoom-in overflow-hidden rounded-[40px] lg:sticky lg:top-28 lg:self-start"
+            style={{ background: `radial-gradient(circle at 50% 55%, ${set.theme.color}44, transparent 65%), #f1ede4` }}
+            onPointerEnter={() => setZoom(true)}
+            onPointerLeave={() => { setZoom(false); ox.set(0.5); oy.set(0.5) }}
+            onPointerMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              ox.set((e.clientX - r.left) / r.width)
+              oy.set((e.clientY - r.top) / r.height)
+            }}
+          >
+            <div className="studs absolute inset-0 opacity-50" />
+            <motion.div
+              ref={imgRef}
+              className="relative h-full w-full p-10"
+              animate={{ scale: zoom ? 1.6 : 1 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
+              style={{ originX: ox, originY: oy }}
+            >
+              <SetImage src={set.imageUrl} alt={set.name} color={set.theme.color} className="h-full w-full" />
+            </motion.div>
+            <div className="absolute left-5 top-5 flex gap-2">
+              {set.discountPercent > 0 && <span className="chip bg-brick-red py-1.5 text-sm text-white">−{set.discountPercent}%</span>}
+              {set.isNew && <span className="chip bg-brick-yellow py-1.5 text-sm">Новинка</span>}
+              {set.exclusive && <span className="chip bg-ink py-1.5 text-sm text-white">Эксклюзив</span>}
+            </div>
+          </motion.div>
+
+          <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}>
+            <Item>
+              <Link to={`/catalog?theme=${set.theme.slug}`} className="chip py-1.5 text-sm text-white" style={{ background: set.theme.color }}>
+                {set.theme.name}
+              </Link>
+              <span className="ml-3 text-sm text-black/40">Артикул {set.setNumber.replace(/-1$/, '')}</span>
+            </Item>
+            <Item>
+              <h1 className="mt-4 font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">{set.name}</h1>
+            </Item>
+            <Item>
+              <a href="#reviews" className="mt-4 inline-flex items-center gap-2 text-sm text-black/60">
+                {set.reviewCount > 0 ? (
+                  <><Stars value={set.rating} /> <b className="text-ink">{set.rating.toFixed(1)}</b> · {set.reviewCount} {plural(set.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</>
+                ) : (
+                  <><Star size={14} /> Оставьте первый отзыв</>
+                )}
+              </a>
+            </Item>
+            <Item>
+              <div className="mt-8"><Price price={set.price} oldPrice={set.oldPrice} size="lg" /></div>
+              <p className={clsx('mt-2 text-sm font-medium', set.stock > 5 ? 'text-brick-green' : set.stock > 0 ? 'text-amber-600' : 'text-black/40')}>
+                {set.stock > 5 ? '● В наличии, отправим завтра' : set.stock > 0 ? `● Осталось всего ${set.stock} шт.` : 'Нет в наличии'}
+              </p>
+            </Item>
+            <Item>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <QuantityStepper value={qty} max={Math.max(1, Math.min(set.stock, 20))} onChange={setQty} />
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  disabled={set.stock <= 0}
+                  onClick={() => addToCart(set, imgRef.current, qty)}
+                  className="btn-yellow flex-1 py-4 text-base"
+                >
+                  <ShoppingBag size={18} /> В корзину
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.85 }}
+                  onClick={() => toggleWish(set)}
+                  className="grid size-14 place-items-center rounded-full bg-white ring-1 ring-black/10"
+                  aria-label="В избранное"
+                >
+                  <Heart className={liked ? 'fill-brick-red text-brick-red' : ''} />
+                </motion.button>
+              </div>
+            </Item>
+            <Item>
+              <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {specs.map((s) => (
+                  <div key={s.label} className="rounded-3xl bg-white p-4 ring-1 ring-black/5">
+                    <s.icon size={18} className="text-black/40" />
+                    <dd className="mt-2 font-display text-xl font-bold">{s.value}</dd>
+                    <dt className="text-xs text-black/50">{s.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            </Item>
+            <Item>
+              <h2 className="mt-10 font-display text-lg font-bold">О наборе</h2>
+              <p className="mt-3 leading-relaxed text-black/70">{description}</p>
+            </Item>
+            <Item>
+              <div className="mt-8 space-y-3 rounded-3xl bg-white p-5 text-sm ring-1 ring-black/5">
+                <p className="flex items-center gap-3"><Truck size={18} /> Бесплатная доставка от 99 €, иначе 4,99 €</p>
+                <p className="flex items-center gap-3"><ShieldCheck size={18} /> Оригинальный набор, 30 дней на возврат</p>
+              </div>
+            </Item>
+          </motion.div>
+        </div>
+      </div>
+
+      <Reviews slug={set.slug} />
+
+      {related.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pt-24">
+          <SectionTitle eyebrow={set.theme.name} title="Из той же серии" />
+          <div className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-6 [scrollbar-width:none]">
+            {related.map((s, i) => (
+              <div key={s.id} className="w-[280px] shrink-0 snap-start">
+                <SetCard set={s} index={i} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Item({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } }}>
+      {children}
+    </motion.div>
+  )
+}
+
+function Reviews({ slug }: { slug: string }) {
+  const user = useAuth((s) => s.user)
+  const toast = useUi((s) => s.toast)
+  const qc = useQueryClient()
+  const [rating, setRating] = useState(5)
+  const [hover, setHover] = useState(0)
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const { data } = useQuery({
+    queryKey: ['reviews', slug],
+    queryFn: () => api<Page<Review>>(`/sets/${slug}/reviews`, { query: { size: 20 } }),
+  })
+
+  const mutation = useMutation({
+    mutationFn: () => api<Review>(`/sets/${slug}/reviews`, { method: 'POST', body: { rating, title, body } }),
+    onSuccess: () => {
+      toast('Спасибо за отзыв!')
+      setOpen(false)
+      setTitle('')
+      setBody('')
+      qc.invalidateQueries({ queryKey: ['reviews', slug] })
+      qc.invalidateQueries({ queryKey: ['set', slug] })
+    },
+    onError: (e) => toast(e instanceof ApiError ? e.message : 'Ошибка', 'error'),
+  })
+
+  return (
+    <section id="reviews" className="mx-auto max-w-7xl scroll-mt-28 px-6 pt-24">
+      <SectionTitle
+        eyebrow="Отзывы"
+        title={data?.totalElements ? `${data.totalElements} ${plural(data.totalElements, 'отзыв', 'отзыва', 'отзывов')}` : 'Отзывов пока нет'}
+        action={
+          user ? (
+            <button className="btn-primary" onClick={() => setOpen((v) => !v)}>{open ? 'Отмена' : 'Написать отзыв'}</button>
+          ) : (
+            <Link to="/login" state={{ from: `/sets/${slug}` }} className="btn-ghost">Войдите, чтобы оставить отзыв</Link>
+          )
+        }
+      />
+      <AnimatePresence>
+        {open && (
+          <motion.form
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="mb-8 overflow-hidden"
+            onSubmit={(e) => { e.preventDefault(); mutation.mutate() }}
+          >
+            <div className="space-y-4 rounded-[28px] bg-white p-6 ring-1 ring-black/5">
+              <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <motion.button type="button" key={i} whileHover={{ scale: 1.2, rotate: -8 }} whileTap={{ scale: 0.9 }} onMouseEnter={() => setHover(i)} onClick={() => setRating(i)} aria-label={`${i} из 5`}>
+                    <Star size={32} className={(hover || rating) >= i ? 'fill-amber-400 text-amber-400' : 'text-black/15'} />
+                  </motion.button>
+                ))}
+              </div>
+              <input className="input" placeholder="Заголовок" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} />
+              <textarea className="input min-h-28" placeholder="Как вам набор?" value={body} onChange={(e) => setBody(e.target.value)} required maxLength={2000} />
+              <button className="btn-yellow" disabled={mutation.isPending}>Опубликовать</button>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+      <div className="grid gap-4 md:grid-cols-2">
+        {data?.content.map((r, i) => (
+          <motion.article
+            key={r.id}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: (i % 2) * 0.08 }}
+            className="rounded-[28px] bg-white p-6 ring-1 ring-black/5"
+          >
+            <div className="flex items-center justify-between">
+              <Stars value={r.rating} />
+              <span className="text-xs text-black/40">{formatDate(r.createdAt)}</span>
+            </div>
+            <h3 className="mt-3 font-display font-bold">{r.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-black/65">{r.body}</p>
+            <p className="mt-4 text-sm font-semibold">{r.author}</p>
+          </motion.article>
+        ))}
+      </div>
+    </section>
+  )
+}

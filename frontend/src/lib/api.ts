@@ -1,0 +1,55 @@
+import { useAuth } from '../store/auth'
+
+const BASE = import.meta.env.VITE_API_URL ?? '/api/v1'
+
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string>
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+type Query = Record<string, string | number | boolean | string[] | undefined | null>
+
+function toSearch(query?: Query) {
+  if (!query) return ''
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null || value === '') continue
+    if (Array.isArray(value)) value.forEach((v) => params.append(key, v))
+    else params.set(key, String(value))
+  }
+  const s = params.toString()
+  return s ? `?${s}` : ''
+}
+
+export async function api<T>(path: string, opts: { method?: string; body?: unknown; query?: Query } = {}): Promise<T> {
+  const token = useAuth.getState().token
+  const res = await fetch(`${BASE}${path}${toSearch(opts.query)}`, {
+    method: opts.method ?? 'GET',
+    headers: {
+      ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+  })
+  if (res.status === 401 && token) useAuth.getState().logout()
+  if (!res.ok) {
+    let message = 'Что-то пошло не так. Попробуйте ещё раз.'
+    let fields: Record<string, string> = {}
+    try {
+      const data = await res.json()
+      message = data.detail ?? message
+      fields = data.errors ?? {}
+    } catch {
+      /* empty body */
+    }
+    if (res.status === 401 && !token) message = 'Войдите в аккаунт, чтобы продолжить'
+    throw new ApiError(res.status, message, fields)
+  }
+  if (res.status === 204) return undefined as T
+  return res.json() as Promise<T>
+}

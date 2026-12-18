@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: brickhouse-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/brickhouse}
+    username: ${DB_USER:brickhouse}
+    password: ${DB_PASSWORD:brickhouse}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8088}
+  servlet:
+    context-path: /api/v1
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    # base64, 256 bit. Override JWT_SECRET in production!
+    secret: ${JWT_SECRET:YnJpY2tob3VzZS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbiE=}
+    expiration: 7d
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,http://localhost:3000}
+  shop:
+    currency: EUR
+    shipping-cost: 4.99
+    free-shipping-threshold: 99.00
+    promo-codes:
+      - code: BRICK10
+        percent: 10
+      - code: WELCOME15
+        percent: 15
+  admin:
+    email: ${ADMIN_EMAIL:admin@brickhouse.dev}
+    password: ${ADMIN_PASSWORD:admin12345}
+  rebrickable:
+    api-key: ${REBRICKABLE_API_KEY:}
+    import-on-startup: ${REBRICKABLE_IMPORT:false}
+    # Rebrickable theme ids to import (158 Star Wars, 1 Technic, 721 Icons...)
+    theme-ids: [158, 1, 721]
+    sets-per-theme: 20
