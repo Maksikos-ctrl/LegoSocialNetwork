@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, CreditCard, LoaderCircle, Store, Tag, Truck, Zap } from 'lucide-react'
+import { Check, CreditCard, LoaderCircle, Lock, MapPin, Sparkles, Store, Tag, Truck, Zap } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError } from '../lib/api'
-import type { Order, Quote } from '../lib/types'
-import { formatPrice } from '../lib/format'
+import type { Address, CheckoutResult, Quote } from '../lib/types'
+import { useShopConfig } from '../lib/queries'
+import { useRefreshMe } from '../lib/useMe'
+import { formatNumber, formatPrice } from '../lib/format'
 import { useCart } from '../store/cart'
 import { useAuth } from '../store/auth'
 import { useUi } from '../store/ui'
@@ -38,11 +40,34 @@ export default function Checkout() {
   const [card, setCard] = useState({ number: '', name: '', expiry: '', cvc: '' })
   const [flipped, setFlipped] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [usePoints, setUsePoints] = useState(false)
+  const [saveAddress, setSaveAddress] = useState(true)
+  const [addressId, setAddressId] = useState<number | null>(null)
+  const config = useShopConfig().data
+  const stripe = config?.stripeEnabled ?? false
+  const refreshMe = useRefreshMe()
+
+  const addresses = useQuery({ queryKey: ['addresses'], queryFn: () => api<Address[]>('/me/addresses'), enabled: !!user })
+  const pickAddress = (a: Address) => {
+    setAddressId(a.id)
+    setAddr((cur) => ({ ...cur, fullName: a.fullName, phone: a.phone, country: a.country, city: a.city, street: a.street, postalCode: a.postalCode }))
+  }
+  // prefill the default saved address once
+  const prefilled = useRef(false)
+  useEffect(() => {
+    const list = addresses.data
+    if (prefilled.current || !list) return
+    prefilled.current = true
+    if (list.length) {
+      pickAddress(list.find((a) => a.preferred) ?? list[0])
+      setSaveAddress(false)
+    }
+  }, [addresses.data])
 
   const lines = items.map((i) => ({ setId: i.id, quantity: i.quantity }))
   const quote = useQuery({
-    queryKey: ['quote', lines, promoCode],
-    queryFn: () => api<Quote>('/cart/quote', { method: 'POST', body: { items: lines, promoCode } }),
+    queryKey: ['quote', lines, promoCode, addr.deliveryMethod, usePoints, user?.id],
+    queryFn: () => api<Quote>('/cart/quote', { method: 'POST', body: { items: lines, promoCode, deliveryMethod: addr.deliveryMethod, usePoints } }),
     enabled: items.length > 0,
     placeholderData: (prev) => prev,
   })
@@ -53,15 +78,22 @@ export default function Checkout() {
 
   const order = useMutation({
     mutationFn: () =>
-      api<Order>('/orders', {
+      api<CheckoutResult>('/orders', {
         method: 'POST',
-        body: { items: lines, promoCode: promoCode || null, ...addr, cardNumber: card.number },
+        body: { items: lines, promoCode: promoCode || null, ...addr, cardNumber: stripe ? null : card.number, usePoints, saveAddress: saveAddress && !addressId },
       }),
-    onSuccess: (o) => {
+    onSuccess: ({ order: o, paymentUrl }) => {
       placed.current = true
       clear()
       qc.invalidateQueries({ queryKey: ['orders'] })
       qc.invalidateQueries({ queryKey: ['sets'] })
+      qc.invalidateQueries({ queryKey: ['addresses'] })
+      qc.invalidateQueries({ queryKey: ['collection'] })
+      refreshMe()
+      if (paymentUrl) {
+        window.location.href = paymentUrl
+        return
+      }
       navigate(`/orders/${o.number}?new=1`, { replace: true })
     },
     onError: (e) => {
@@ -86,7 +118,7 @@ export default function Checkout() {
   const input = (key: keyof typeof addr, label: string, cls = '') => (
     <label className={clsx('block', cls)}>
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
-      <input className={clsx('input', fieldErrors[key] && 'border-brick-red')} value={addr[key]} onChange={(e) => setAddr({ ...addr, [key]: e.target.value })} required />
+      <input className={clsx('input', fieldErrors[key] && 'border-brick-red')} value={addr[key]} onChange={(e) => { setAddressId(null); setAddr({ ...addr, [key]: e.target.value }) }} required />
       {fieldErrors[key] && <span className="mt-1 block text-xs text-brick-red">{fieldErrors[key]}</span>}
     </label>
   )
@@ -99,8 +131,8 @@ export default function Checkout() {
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-3 last:flex-none">
             <motion.span
-              animate={{ backgroundColor: i <= step ? '#14110f' : '#e7e2d8', color: i <= step ? '#fff' : '#14110f', scale: i === step ? 1.1 : 1 }}
-              className="grid size-9 place-items-center rounded-full text-sm font-bold"
+              animate={{ scale: i === step ? 1.1 : 1 }}
+              className={clsx('grid size-9 place-items-center rounded-full text-sm font-bold transition-colors', i <= step ? 'bg-ink text-white' : 'bg-black/10 text-ink')}
             >
               {i < step ? <Check size={16} strokeWidth={3} /> : i + 1}
             </motion.span>
@@ -127,6 +159,15 @@ export default function Checkout() {
                 className="space-y-6 rounded-[32px] bg-white p-6 ring-1 ring-black/5 sm:p-8"
               >
                 <h2 className="font-display text-xl font-bold">{t('checkout.address')}</h2>
+                {!!addresses.data?.length && (
+                  <div className="flex flex-wrap gap-2">
+                    {addresses.data.map((a) => (
+                      <button type="button" key={a.id} onClick={() => pickAddress(a)} className={clsx('chip py-2 text-sm ring-1 transition', addressId === a.id ? 'bg-ink text-white ring-ink' : 'bg-white ring-black/10 hover:ring-black/30')}>
+                        <MapPin size={14} /> {a.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   {input('fullName', t('checkout.fullName'))}
                   {input('phone', t('checkout.phone'))}
@@ -135,6 +176,12 @@ export default function Checkout() {
                   {input('street', t('checkout.street'), 'sm:col-span-2')}
                   {input('postalCode', t('checkout.postal'))}
                 </div>
+                {!addressId && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" className="size-4 accent-ink" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+                    {t('checkout.saveAddress')}
+                  </label>
+                )}
                 <h2 className="pt-2 font-display text-xl font-bold">{t('checkout.method')}</h2>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {DELIVERY.map((d) => {
@@ -169,6 +216,20 @@ export default function Checkout() {
                   <h2 className="font-display text-xl font-bold">{t('checkout.payByCard')}</h2>
                   <button type="button" className="text-sm font-medium text-black/50 hover:text-ink" onClick={() => setStep(0)}>{t('checkout.back')}</button>
                 </div>
+                {stripe ? (
+                  <div className="space-y-4">
+                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#635bff] to-brick-blue p-6 text-snow">
+                      <div className="studs absolute inset-0 opacity-20 invert" />
+                      <Lock size={22} className="relative" />
+                      <p className="relative mt-3 font-display text-lg font-bold">{t('checkout.stripeTitle')}</p>
+                      <p className="relative mt-1 text-sm opacity-80">{t('checkout.stripeText')}</p>
+                    </div>
+                    <button className="btn-yellow w-full py-4 text-base" disabled={order.isPending}>
+                      {order.isPending ? <LoaderCircle size={18} className="animate-spin" /> : <Lock size={18} />}
+                      {t('checkout.toStripe', { amount: q ? formatPrice(q.total) : '' })}
+                    </button>
+                  </div>
+                ) : (<>
 
                 <div className="mx-auto w-full max-w-sm [perspective:1200px]">
                   <motion.div
@@ -224,6 +285,7 @@ export default function Checkout() {
                   {order.isPending ? <LoaderCircle size={18} className="animate-spin" /> : null}
                   {t('checkout.pay', { amount: q ? formatPrice(q.total) : '' })}
                 </button>
+                </>)}
               </motion.form>
             )}
           </AnimatePresence>
@@ -255,17 +317,33 @@ export default function Checkout() {
             {promoCode && q && !q.promoCode && <p className="mt-2 text-xs text-brick-red">{t('checkout.promoNotFound')}</p>}
             {q?.promoCode && <p className="mt-2 text-xs font-medium text-brick-green">{t('checkout.promoApplied', { code: q.promoCode, percent: q.promoPercent ?? 0 })}</p>}
 
+            {q && q.pointsBalance > 0 && (
+              <button type="button" onClick={() => setUsePoints((v) => !v)} aria-pressed={usePoints} className={clsx('mt-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left text-sm ring-1 transition', usePoints ? 'bg-brick-yellow/30 ring-brick-yellow' : 'ring-black/10 hover:ring-black/25')}>
+                <Sparkles size={18} className="shrink-0 text-amber-500" />
+                <span className="flex-1">
+                  <b className="block">{t('checkout.usePoints', { count: formatNumber(q.pointsBalance) })}</b>
+                  <span className="text-black/55">{usePoints && q.pointsUsed > 0 ? t('checkout.pointsSaving', { amount: formatPrice(q.pointsDiscount) }) : t('checkout.pointsHint')}</span>
+                </span>
+                <span className={clsx('inline-block h-6 w-10 shrink-0 rounded-full p-0.5 transition', usePoints ? 'bg-ink' : 'bg-black/15')}>
+                  <motion.span layout className={clsx('block size-5 rounded-full bg-white shadow', usePoints && 'ml-auto')} />
+                </span>
+              </button>
+            )}
             {q && (
               <dl className="mt-6 space-y-2 border-t border-black/5 pt-4 text-sm">
                 <Row label={t('common.items')} value={formatPrice(q.subtotal)} />
                 <AnimatePresence>{q.discount > 0 && <Row label={t('common.discount')} value={`−${formatPrice(q.discount)}`} accent />}</AnimatePresence>
+                <AnimatePresence>{q.pointsUsed > 0 && <Row key="points" label={t('points.used', { count: q.pointsUsed })} value={`−${formatPrice(q.pointsDiscount)}`} accent />}</AnimatePresence>
                 <Row label={shippingExtra ?? t('common.delivery')} value={q.shipping === 0 ? t('common.free') : formatPrice(q.shipping)} />
                 <div className="flex items-baseline justify-between pt-3">
                   <dt className="font-semibold">{t('common.total')}</dt>
-                  <motion.dd key={q.total} initial={{ scale: 1.2, color: '#00852b' }} animate={{ scale: 1, color: '#14110f' }} className="font-display text-2xl font-black">
+                  <motion.dd key={q.total} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className="font-display text-2xl font-black">
                     {formatPrice(q.total)}
                   </motion.dd>
                 </div>
+                {q.pointsToEarn > 0 && (
+                  <p className="flex items-center gap-1.5 pt-1 text-xs text-black/55"><Sparkles size={13} className="text-amber-500" /> {t('checkout.pointsToEarn', { count: q.pointsToEarn })}</p>
+                )}
               </dl>
             )}
             {q?.items.some((l) => l.quantity < (items.find((i) => i.id === l.setId)?.quantity ?? 0)) && (

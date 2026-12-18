@@ -39,7 +39,12 @@ public class PaymentController {
     public ResponseEntity<Void> webhook(@RequestBody String payload,
                                         @RequestHeader(value = "Stripe-Signature", required = false) String signature) {
         if (!stripe.enabled() || signature == null) return ResponseEntity.badRequest().build();
-        var event = stripe.parseWebhook(payload, signature);
+        com.stripe.model.Event event;
+        try {
+            event = stripe.parseWebhook(payload, signature);
+        } catch (StripeGateway.PaymentException e) {
+            return ResponseEntity.badRequest().build();
+        }
         var deserializer = event.getDataObjectDeserializer();
         Session session;
         try {

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
-import type { Facets, SetCard, SetDetails, Theme } from './types'
+import type { Facets, SetCard, SetDetails, ShopConfig, Theme } from './types'
+import { useAuth } from '../store/auth'
 
 export const useThemes = () =>
   useQuery({ queryKey: ['themes'], queryFn: () => api<Theme[]>('/themes'), staleTime: 5 * 60_000 })
@@ -13,3 +14,12 @@ export const useFacets = () =>
 
 export const useSet = (slug: string) =>
   useQuery({ queryKey: ['set', slug], queryFn: () => api<SetDetails>(`/sets/${slug}`) })
+
+export const useShopConfig = () =>
+  useQuery({ queryKey: ['shop-config'], queryFn: () => api<ShopConfig>('/shop/config'), staleTime: 10 * 60_000 })
+
+/** Ids of the sets the signed-in collector owns. */
+export const useOwned = () => {
+  const token = useAuth((s) => s.token)
+  return useQuery({ queryKey: ['collection', token], queryFn: () => api<number[]>('/me/collection'), enabled: !!token })
+}
