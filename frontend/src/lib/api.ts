@@ -38,7 +38,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   })
   if (res.status === 401 && token) useAuth.getState().logout()
   if (!res.ok) {
-    let message = 'Что-то пошло не так. Попробуйте ещё раз.'
+    let message = 'Something went wrong. Please try again.'
     let fields: Record<string, string> = {}
     try {
       const data = await res.json()
@@ -47,7 +47,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
     } catch {
       /* empty body */
     }
-    if (res.status === 401 && !token) message = 'Войдите в аккаунт, чтобы продолжить'
+    if (res.status === 401 && !token) message = 'Please sign in to continue'
     throw new ApiError(res.status, message, fields)
   }
   if (res.status === 204) return undefined as T

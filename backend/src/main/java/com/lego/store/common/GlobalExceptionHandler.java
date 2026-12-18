@@ -26,12 +26,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadCredentialsException.class)
     ProblemDetail badCredentials(BadCredentialsException e) {
-        return problem(HttpStatus.UNAUTHORIZED, "Неверный email или пароль");
+        return problem(HttpStatus.UNAUTHORIZED, "Invalid email or password");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail denied(AccessDeniedException e) {
-        return problem(HttpStatus.FORBIDDEN, "Недостаточно прав");
+        return problem(HttpStatus.FORBIDDEN, "Access denied");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors()
                 .forEach(err -> errors.putIfAbsent(err.getField(), err.getDefaultMessage()));
-        var pd = problem(HttpStatus.BAD_REQUEST, "Проверьте введённые данные");
+        var pd = problem(HttpStatus.BAD_REQUEST, "Please check the highlighted fields");
         pd.setProperty("errors", errors);
         return pd;
     }

@@ -58,7 +58,7 @@ public class CatalogService {
     }
 
     public SetDetails details(String slug) {
-        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Набор не найден"));
+        var set = sets.findBySlug(slug).orElseThrow(() -> new NotFoundException("Set not found"));
         int year = Year.now().getValue();
         var related = sets.findByThemeIdAndIdNotOrderByRatingDesc(set.getTheme().getId(), set.getId(), PageRequest.of(0, 8))
                 .stream().map(s -> SetCard.of(s, year)).toList();

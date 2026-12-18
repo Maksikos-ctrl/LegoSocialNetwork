@@ -22,20 +22,20 @@ export default function Account() {
     <div className="mx-auto max-w-5xl px-6 pt-32">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/40">Профиль</p>
-          <h1 className="font-display text-4xl font-black sm:text-5xl">Привет, {user.firstName}!</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/40">Account</p>
+          <h1 className="font-display text-4xl font-black sm:text-5xl">Hi, {user.firstName}!</h1>
           <p className="mt-2 text-black/50">{user.email}</p>
         </div>
         <button className="btn-ghost" onClick={() => { logout(); navigate('/') }}>
-          <LogOut size={16} /> Выйти
+          <LogOut size={16} /> Sign out
         </button>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {[
-          { label: plural(orders?.length ?? 0, 'заказ', 'заказа', 'заказов'), value: orders?.length ?? 0, bg: 'bg-brick-yellow' },
-          { label: plural(pieces, 'набор куплен', 'набора куплено', 'наборов куплено'), value: pieces, bg: 'bg-brick-blue text-white' },
-          { label: 'потрачено', value: formatPrice(spent), bg: 'bg-brick-red text-white' },
+          { label: plural(orders?.length ?? 0, 'order', 'orders'), value: orders?.length ?? 0, bg: 'bg-brick-yellow' },
+          { label: plural(pieces, 'set bought', 'sets bought'), value: pieces, bg: 'bg-brick-blue text-white' },
+          { label: 'spent', value: formatPrice(spent), bg: 'bg-brick-red text-white' },
         ].map((s, i) => (
           <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }} className={`rounded-[28px] p-6 ${s.bg}`}>
             <p className="font-display text-3xl font-black">{s.value}</p>
@@ -44,11 +44,11 @@ export default function Account() {
         ))}
       </div>
 
-      <h2 className="mt-14 font-display text-2xl font-bold">Мои заказы</h2>
+      <h2 className="mt-14 font-display text-2xl font-bold">My orders</h2>
       {isLoading ? (
         <div className="mt-6 space-y-4">{[0, 1].map((i) => <div key={i} className="skeleton h-32" />)}</div>
       ) : !orders?.length ? (
-        <Empty title="Заказов пока нет" text="Самое время собрать что-нибудь великое." action={<Link to="/catalog" className="btn-yellow">В каталог</Link>} />
+        <Empty title="No orders yet" text="Time to build something great." action={<Link to="/catalog" className="btn-yellow">Browse the catalog</Link>} />
       ) : (
         <div className="mt-6 space-y-4">
           {orders.map((o, i) => (

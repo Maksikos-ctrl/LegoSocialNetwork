@@ -1,86 +1,86 @@
-# BrickHouse: магазин наборов LEGO
+# BrickHouse: a LEGO set store
 
-Полноценный интернет-магазин LEGO-наборов: каталог с фильтрами, карточки наборов, отзывы, избранное, корзина, оформление заказа с промокодами и личный кабинет с историей заказов. Фронтенд с анимациями на Motion, бэкенд на Spring Boot.
+A complete online store for LEGO sets. It has a catalog with filters, set pages, reviews, a wishlist, a cart, checkout with promo codes, and an account page with order history. The frontend is animated with Motion and the backend runs on Spring Boot.
 
-## Стек
+## Stack
 
-| Часть | Технологии |
+| Part | Technologies |
 |---|---|
-| Бэкенд (`backend/`) | Java 21, Spring Boot 4.2, Spring Security 7 + JWT, Spring Data JPA (Hibernate 7), PostgreSQL, springdoc OpenAPI, виртуальные потоки |
-| Фронтенд (`frontend/`) | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Motion (framer-motion), TanStack Query, Zustand, React Router 7 |
-| Инфраструктура | Docker Compose (Postgres + API + nginx), GitHub Actions |
+| Backend (`backend/`) | Java 21, Spring Boot 4.2, Spring Security 7 + JWT, Spring Data JPA (Hibernate 7), PostgreSQL, springdoc OpenAPI, virtual threads |
+| Frontend (`frontend/`) | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Motion (framer-motion), TanStack Query, Zustand, React Router 7 |
+| Infrastructure | Docker Compose (Postgres + API + nginx), GitHub Actions |
 
-## Быстрый старт
+## Quick start
 
-### Всё в Docker
+### Everything in Docker
 
 ```bash
 docker compose up --build
 ```
 
-- Сайт: http://localhost:3000
-- API и Swagger: http://localhost:8088/api/v1/swagger-ui.html
+- Site: http://localhost:3000
+- API and Swagger: http://localhost:8088/api/v1/swagger-ui.html
 
-### Локальная разработка без Docker
+### Local development without Docker
 
 ```bash
-# бэкенд на H2 в памяти, ничего ставить не нужно
+# backend on in-memory H2, nothing to install
 cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 
-# фронтенд (в другом терминале), проксирует /api на :8088
+# frontend (in another terminal), proxies /api to :8088
 cd frontend
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-Чтобы работать с Postgres, поднимите только базу: `docker compose up postgres` и запустите бэкенд без профиля `local`.
+To work against Postgres, start just the database with `docker compose up postgres` and run the backend without the `local` profile.
 
-## Что внутри
+## What's inside
 
-**Каталог.** 50 настоящих наборов из 14 серий (Star Wars, Technic, Icons, Harry Potter, Marvel, Ideas и др.) с реальными номерами, количеством деталей и годом выпуска. Картинки берутся с CDN Rebrickable. Цены ориентированы на рекомендованные розничные в евро, часть наборов со скидкой. Данные лежат в `backend/src/main/resources/data/catalog.json` и загружаются в пустую базу при старте.
+**Catalog.** 50 real sets across 14 themes (Star Wars, Technic, Icons, Harry Potter, Marvel, Ideas and more), with their real set numbers, piece counts and release years. Images come from the Rebrickable CDN. Prices are based on euro retail prices, and some sets are on sale. The data lives in `backend/src/main/resources/data/catalog.json` and is loaded into an empty database on startup.
 
-**Импорт из Rebrickable.** Чтобы подтянуть ещё наборы из [Rebrickable API](https://rebrickable.com/api/), получите бесплатный ключ и запустите с `REBRICKABLE_API_KEY=... REBRICKABLE_IMPORT=true`. По умолчанию импортируются серии из `app.rebrickable.theme-ids`. Также есть эндпоинт для админа `POST /admin/import/rebrickable/{themeId}`. У Rebrickable нет цен, поэтому цена считается от количества деталей.
+**Rebrickable import.** To pull in more sets from the [Rebrickable API](https://rebrickable.com/api/), get a free key and start with `REBRICKABLE_API_KEY=... REBRICKABLE_IMPORT=true`. By default this imports the themes listed in `app.rebrickable.theme-ids`. Admins can also call `POST /admin/import/rebrickable/{themeId}`. Rebrickable has no prices, so a price is estimated from the piece count.
 
-**Покупка.** Корзина хранится в браузере, сервер пересчитывает её (`POST /cart/quote`): цены, остатки, промокод, доставка (4,99 €, бесплатно от 99 €). Заказ (`POST /orders`) проверяет остатки, списывает их и сохраняет снимок цен. Оплата демонстрационная: сохраняются только последние 4 цифры карты.
+**Buying.** The cart is stored in the browser, and the server recalculates it (`POST /cart/quote`): prices, stock, promo code and delivery (€4.99, free over €99). Placing an order (`POST /orders`) checks stock, deducts it and stores a snapshot of the prices. Payment is a demo: only the last 4 digits of the card are stored.
 
-**Промокоды:** `BRICK10` (−10%), `WELCOME15` (−15%). Настраиваются в `application.yml`.
+**Promo codes:** `BRICK10` (10% off) and `WELCOME15` (15% off). Configure them in `application.yml`.
 
-**Админ по умолчанию:** `admin@brickhouse.dev` / `admin12345` (переопределяется через `ADMIN_EMAIL` и `ADMIN_PASSWORD`). Админ может создавать, менять и удалять наборы через `/admin/sets`.
+**Default admin:** `admin@brickhouse.dev` / `admin12345` (override with `ADMIN_EMAIL` and `ADMIN_PASSWORD`). Admins can create, update and delete sets through `/admin/sets`.
 
 ## API
 
-Базовый путь `/api/v1`. Полная схема в Swagger UI.
+Base path `/api/v1`. The full schema is in Swagger UI.
 
-| Метод | Путь | Доступ |
+| Method | Path | Access |
 |---|---|---|
-| POST | `/auth/register`, `/auth/login` | все |
-| GET | `/auth/me` | пользователь |
-| GET | `/themes`, `/sets`, `/sets/featured`, `/sets/facets`, `/sets/{slug}` | все |
-| GET/POST | `/sets/{slug}/reviews` | чтение все, запись пользователь |
-| POST | `/cart/quote` | все |
-| GET/POST | `/orders`, `/orders/{number}` | пользователь |
-| POST/PUT/DELETE | `/admin/sets/**`, `/admin/import/**` | админ |
+| POST | `/auth/register`, `/auth/login` | everyone |
+| GET | `/auth/me` | signed-in user |
+| GET | `/themes`, `/sets`, `/sets/featured`, `/sets/facets`, `/sets/{slug}` | everyone |
+| GET/POST | `/sets/{slug}/reviews` | read: everyone, write: signed-in user |
+| POST | `/cart/quote` | everyone |
+| GET/POST | `/orders`, `/orders/{number}` | signed-in user |
+| POST/PUT/DELETE | `/admin/sets/**`, `/admin/import/**` | admin |
 
-`GET /sets` принимает `q`, `theme` (можно несколько), `minPrice`, `maxPrice`, `minPieces`, `maxPieces`, `age`, `onSale`, `inStock`, `sort` (`popular`, `newest`, `price-asc`, `price-desc`, `rating`, `pieces`, `name`), `page`, `size`.
+`GET /sets` accepts `q`, `theme` (repeatable), `minPrice`, `maxPrice`, `minPieces`, `maxPieces`, `age`, `onSale`, `inStock`, `sort` (`popular`, `newest`, `price-asc`, `price-desc`, `rating`, `pieces`, `name`), `page` and `size`.
 
-## Переменные окружения
+## Environment variables
 
-| Переменная | По умолчанию |
+| Variable | Default |
 |---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/brickhouse`, `brickhouse`, `brickhouse` |
-| `JWT_SECRET` | dev-ключ (обязательно смените в проде, base64, 256 бит) |
+| `JWT_SECRET` | a dev key (change it in production: base64, 256 bits) |
 | `CORS_ORIGINS` | `http://localhost:5173,...` |
-| `REBRICKABLE_API_KEY`, `REBRICKABLE_IMPORT` | пусто, `false` |
-| `VITE_API_URL` (фронтенд) | `/api/v1` |
+| `REBRICKABLE_API_KEY`, `REBRICKABLE_IMPORT` | empty, `false` |
+| `VITE_API_URL` (frontend) | `/api/v1` |
 
-## Тесты
+## Tests
 
 ```bash
-cd backend && ./mvnw test      # интеграционные тесты API на H2
-cd frontend && npm run build   # проверка типов и сборка
+cd backend && ./mvnw test      # API integration tests on H2
+cd frontend && npm run build   # type check and build
 ```
 
 ---
 
-LEGO® является торговой маркой LEGO Group, которая не спонсирует и не одобряет этот проект.
+LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this project.

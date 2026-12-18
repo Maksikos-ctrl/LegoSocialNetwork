@@ -10,10 +10,10 @@ import { useWishlist } from '../store/wishlist'
 import { Brick } from './Brick'
 
 const links = [
-  { to: '/catalog', label: 'Каталог' },
-  { to: '/catalog?onSale=true', label: 'Скидки' },
-  { to: '/catalog?sort=newest', label: 'Новинки' },
-  { to: '/themes', label: 'Серии' },
+  { to: '/catalog', label: 'Catalog' },
+  { to: '/catalog?onSale=true', label: 'Deals' },
+  { to: '/catalog?sort=newest', label: 'New' },
+  { to: '/themes', label: 'Themes' },
 ]
 
 export function Navbar() {
@@ -58,7 +58,7 @@ export function Navbar() {
             scrolled ? 'bg-white/80 shadow-lg shadow-black/5 ring-1 ring-black/5 backdrop-blur-xl' : 'bg-transparent',
           )}
         >
-          <Link to="/" className="group flex items-center gap-2" aria-label="BrickHouse, на главную">
+          <Link to="/" className="group flex items-center gap-2" aria-label="BrickHouse home">
             <motion.div whileHover={{ rotate: -12, scale: 1.1 }} className="w-9">
               <Brick studs={2} />
             </motion.div>
@@ -83,17 +83,17 @@ export function Navbar() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Найти набор или номер"
+                placeholder="Search sets or item numbers"
                 className="w-full rounded-full bg-black/5 py-2.5 pl-11 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brick-yellow"
               />
             </label>
           </form>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <IconLink to="/wishlist" label="Избранное" badge={wishCount}>
+            <IconLink to="/wishlist" label="Wishlist" badge={wishCount}>
               <Heart size={20} />
             </IconLink>
-            <IconLink to={user ? '/account' : '/login'} label={user ? 'Профиль' : 'Войти'}>
+            <IconLink to={user ? '/account' : '/login'} label={user ? 'Account' : 'Sign in'}>
               <User size={20} />
             </IconLink>
             <motion.button
@@ -103,12 +103,12 @@ export function Navbar() {
               transition={{ duration: 0.5 }}
               onClick={() => openCart(true)}
               className="relative flex items-center gap-2 rounded-full bg-ink py-2.5 pl-4 pr-5 text-sm font-semibold text-white"
-              aria-label="Открыть корзину"
+              aria-label="Open cart"
             >
               <ShoppingBag size={18} />
               <span className="tabular-nums">{count}</span>
             </motion.button>
-            <button className="grid size-10 place-items-center rounded-full lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Меню">
+            <button className="grid size-10 place-items-center rounded-full lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Menu">
               <Menu size={22} />
             </button>
           </div>
@@ -124,14 +124,14 @@ export function Navbar() {
             exit={{ clipPath: 'circle(0% at 95% 4%)' }}
             transition={{ duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
           >
-            <button className="ml-auto grid size-12 place-items-center rounded-full bg-ink text-white" onClick={() => setMobileOpen(false)} aria-label="Закрыть меню">
+            <button className="ml-auto grid size-12 place-items-center rounded-full bg-ink text-white" onClick={() => setMobileOpen(false)} aria-label="Close menu">
               <X />
             </button>
             <form onSubmit={submit} className="mt-6">
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск наборов" className="input bg-white/70" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search sets" className="input bg-white/70" />
             </form>
             <nav className="mt-8 flex flex-col gap-2">
-              {[...links, { to: '/wishlist', label: 'Избранное' }, { to: user ? '/account' : '/login', label: user ? 'Профиль' : 'Войти' }].map((l, i) => (
+              {[...links, { to: '/wishlist', label: 'Wishlist' }, { to: user ? '/account' : '/login', label: user ? 'Account' : 'Sign in' }].map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
                   <Link to={l.to} onClick={() => setMobileOpen(false)} className="font-display text-4xl font-black">
                     {l.label}

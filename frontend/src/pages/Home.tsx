@@ -45,7 +45,7 @@ function Hero() {
   const { data: featured } = useFeatured(4)
   const { data: facets } = useFacets()
   const hero = featured?.[0]
-  const words = ['Собирай', 'свои', 'легенды']
+  const words = ['Build', 'your', 'legends']
 
   return (
     <section ref={ref} className="relative overflow-hidden pb-20 pt-32 sm:pt-40">
@@ -62,7 +62,7 @@ function Hero() {
             className="chip mb-6 bg-white py-1.5 pl-1.5 pr-4 text-sm shadow-sm ring-1 ring-black/5"
           >
             <span className="rounded-full bg-brick-red px-2 py-0.5 text-white">NEW</span>
-            Коллекция зима 2026 уже в магазине
+            Winter 2026 collection is here
           </motion.span>
           <h1 className="font-display text-[clamp(2.8rem,8vw,6.5rem)] font-black leading-[0.92] tracking-tight">
             {words.map((w, i) => (
@@ -84,20 +84,20 @@ function Hero() {
             transition={{ delay: 0.6 }}
             className="mt-6 max-w-lg text-lg text-black/60"
           >
-            Star Wars, Technic, Icons, Harry Potter и ещё десяток серий. Оригинальные наборы с бесплатной доставкой от 99 €.
+            Star Wars, Technic, Icons, Harry Potter and a dozen more themes. Genuine sets with free delivery over €99.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75 }} className="mt-8 flex flex-wrap gap-3">
             <Link to="/catalog" className="btn-primary px-8 py-4 text-base">
-              Смотреть каталог <ArrowRight size={18} />
+              Shop the catalog <ArrowRight size={18} />
             </Link>
             <Link to="/catalog?onSale=true" className="btn-ghost px-8 py-4 text-base">
-              <BadgePercent size={18} /> Скидки до 15%
+              <BadgePercent size={18} /> Up to 15% off
             </Link>
           </motion.div>
           <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-12 flex gap-10">
-            <Stat label="наборов" value={<CountUp to={facets?.themes.reduce((n, t) => n + t.setCount, 0) ?? 0} />} />
-            <Stat label="серий" value={<CountUp to={facets?.themes.length ?? 0} />} />
-            <Stat label="деталей в самом большом" value={<CountUp to={facets?.maxPieces ?? 0} />} />
+            <Stat label="sets" value={<CountUp to={facets?.themes.reduce((n, t) => n + t.setCount, 0) ?? 0} />} />
+            <Stat label="themes" value={<CountUp to={facets?.themes.length ?? 0} />} />
+            <Stat label="pieces in the biggest set" value={<CountUp to={facets?.maxPieces ?? 0} />} />
           </motion.dl>
         </motion.div>
 
@@ -186,9 +186,9 @@ function FeaturedSection() {
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
       <SectionTitle
-        eyebrow="Хиты продаж"
-        title="Наборы, о которых мечтают"
-        action={<Link to="/catalog" className="btn-ghost">Весь каталог <ArrowRight size={16} /></Link>}
+        eyebrow="Bestsellers"
+        title="Sets everyone dreams of"
+        action={<Link to="/catalog" className="btn-ghost">Full catalog <ArrowRight size={16} /></Link>}
       />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? Array.from({ length: 8 }, (_, i) => <SetCardSkeleton key={i} />) : data?.map((s, i) => <SetCard key={s.id} set={s} index={i} />)}
@@ -202,7 +202,7 @@ function ThemesBento() {
   const top = themes?.slice(0, 6) ?? []
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
-      <SectionTitle eyebrow="Серии" title="Выбери свою вселенную" action={<Link to="/themes" className="btn-ghost">Все серии <ArrowRight size={16} /></Link>} />
+      <SectionTitle eyebrow="Themes" title="Pick your universe" action={<Link to="/themes" className="btn-ghost">All themes <ArrowRight size={16} /></Link>} />
       <div className="grid auto-rows-[180px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {top.map((t, i) => (
           <Reveal key={t.slug} delay={i * 0.06} className={i === 0 ? 'sm:col-span-2 sm:row-span-2' : i === 3 ? 'lg:col-span-2' : ''}>
@@ -218,7 +218,7 @@ function ThemesBento() {
               >
                 <Brick color="#ffffff" studs={2} className="w-full opacity-30" />
               </motion.div>
-              <span className="relative text-sm font-semibold text-white/80">{t.setCount} наборов</span>
+              <span className="relative text-sm font-semibold text-white/80">{t.setCount} sets</span>
               <h3 className={`relative font-display font-black leading-none drop-shadow ${i === 0 ? 'text-5xl' : 'text-2xl'}`}>{t.name}</h3>
               <p className="relative mt-2 max-w-xs text-sm text-white/85">{t.tagline}</p>
               <span className="absolute bottom-6 right-6 grid size-11 place-items-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45">
@@ -242,7 +242,7 @@ function PromoBanner() {
       /* clipboard may be unavailable */
     }
     setCopied(true)
-    toast('Промокод WELCOME15 скопирован')
+    toast('Promo code WELCOME15 copied')
     setTimeout(() => setCopied(false), 2000)
   }
   return (
@@ -263,8 +263,8 @@ function PromoBanner() {
           ))}
           <div className="relative max-w-xl">
             <Gift size={40} />
-            <h2 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">−15% на первый заказ</h2>
-            <p className="mt-3 text-lg text-white/85">Введите промокод при оформлении. Действует на все наборы, включая эксклюзивы.</p>
+            <h2 className="mt-4 font-display text-4xl font-black leading-tight sm:text-5xl">15% off your first order</h2>
+            <p className="mt-3 text-lg text-white/85">Enter the code at checkout. Valid on every set, exclusives included.</p>
             <motion.button whileTap={{ scale: 0.95 }} onClick={copy} className="mt-8 inline-flex items-center gap-3 rounded-2xl border-2 border-dashed border-white/70 bg-white/10 px-6 py-4 font-display text-xl font-black tracking-widest backdrop-blur">
               WELCOME15 <Copy size={18} className={copied ? 'text-brick-yellow' : ''} />
             </motion.button>
@@ -283,7 +283,7 @@ function DealsSection() {
   if (!data?.content.length) return null
   return (
     <section className="mx-auto max-w-7xl px-6 pt-28">
-      <SectionTitle eyebrow="Выгодно" title="Скидки недели" action={<Link to="/catalog?onSale=true" className="btn-ghost">Все скидки <ArrowRight size={16} /></Link>} />
+      <SectionTitle eyebrow="Deals" title="Deals of the week" action={<Link to="/catalog?onSale=true" className="btn-ghost">All deals <ArrowRight size={16} /></Link>} />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {data.content.map((s, i) => <SetCard key={s.id} set={s} index={i} />)}
       </div>
@@ -293,9 +293,9 @@ function DealsSection() {
 
 function Benefits() {
   const items = [
-    { icon: Truck, title: 'Бесплатная доставка', text: 'При заказе от 99 €, курьером или в пункт выдачи' },
-    { icon: ShieldCheck, title: 'Только оригинал', text: 'Запечатанные коробки напрямую от дистрибьютора' },
-    { icon: RotateCcw, title: '30 дней на возврат', text: 'Не подошло? Вернём деньги без лишних вопросов' },
+    { icon: Truck, title: 'Free delivery', text: 'On orders over €99, by courier or to a pickup point' },
+    { icon: ShieldCheck, title: 'Genuine sets only', text: 'Sealed boxes straight from the distributor' },
+    { icon: RotateCcw, title: '30-day returns', text: 'Not a fit? Get your money back, no questions asked' },
   ]
   return (
     <section className="mx-auto grid max-w-7xl gap-4 px-6 pt-28 md:grid-cols-3">

@@ -24,14 +24,14 @@ public final class OrderDtos {
     public record CheckoutRequest(
             @NotEmpty @Valid List<CartLine> items,
             String promoCode,
-            @NotBlank(message = "Укажите получателя") @Size(max = 120) String fullName,
-            @NotBlank(message = "Укажите телефон") @Size(max = 40) String phone,
-            @NotBlank(message = "Укажите страну") String country,
-            @NotBlank(message = "Укажите город") String city,
-            @NotBlank(message = "Укажите адрес") String street,
-            @NotBlank(message = "Укажите индекс") String postalCode,
+            @NotBlank(message = "Please enter the recipient name") @Size(max = 120) String fullName,
+            @NotBlank(message = "Please enter a phone number") @Size(max = 40) String phone,
+            @NotBlank(message = "Please enter a country") String country,
+            @NotBlank(message = "Please enter a city") String city,
+            @NotBlank(message = "Please enter a street address") String street,
+            @NotBlank(message = "Please enter a postal code") String postalCode,
             @NotBlank String deliveryMethod,
-            @NotBlank(message = "Введите номер карты") @Pattern(regexp = "[0-9 ]{12,23}", message = "Некорректный номер карты") String cardNumber
+            @NotBlank(message = "Please enter a card number") @Pattern(regexp = "[0-9 ]{12,23}", message = "Invalid card number") String cardNumber
     ) {}
 
     public record OrderItemView(String slug, String setNumber, String name, String imageUrl,

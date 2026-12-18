@@ -11,14 +11,14 @@ import { Confetti } from '../components/Confetti'
 import { Empty } from '../components/Empty'
 
 const FLOW: { status: OrderStatus; label: string }[] = [
-  { status: 'PAID', label: 'Оплачен' },
-  { status: 'ASSEMBLING', label: 'Собираем' },
-  { status: 'SHIPPED', label: 'В пути' },
-  { status: 'DELIVERED', label: 'Доставлен' },
+  { status: 'PAID', label: 'Paid' },
+  { status: 'ASSEMBLING', label: 'Packing' },
+  { status: 'SHIPPED', label: 'Shipped' },
+  { status: 'DELIVERED', label: 'Delivered' },
 ]
 
 const LABELS: Record<OrderStatus, string> = {
-  PAID: 'Оплачен', ASSEMBLING: 'Собираем', SHIPPED: 'В пути', DELIVERED: 'Доставлен', CANCELLED: 'Отменён',
+  PAID: 'Paid', ASSEMBLING: 'Packing', SHIPPED: 'Shipped', DELIVERED: 'Delivered', CANCELLED: 'Cancelled',
 }
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
@@ -36,7 +36,7 @@ export default function OrderPage() {
   const { data: o, isLoading, isError } = useQuery({ queryKey: ['order', number], queryFn: () => api<Order>(`/orders/${number}`) })
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-6 pt-32"><div className="skeleton h-96" /></div>
-  if (isError || !o) return <div className="pt-32"><Empty title="Заказ не найден" action={<Link to="/account" className="btn-primary">Мои заказы</Link>} /></div>
+  if (isError || !o) return <div className="pt-32"><Empty title="Order not found" action={<Link to="/account" className="btn-primary">My orders</Link>} /></div>
 
   const current = FLOW.findIndex((f) => f.status === o.status)
 
@@ -49,9 +49,9 @@ export default function OrderPage() {
             <Check size={40} strokeWidth={3} />
           </motion.div>
         )}
-        <h1 className="font-display text-4xl font-black">{isNew ? 'Заказ оформлен!' : `Заказ ${o.number}`}</h1>
+        <h1 className="font-display text-4xl font-black">{isNew ? 'Order placed!' : `Order ${o.number}`}</h1>
         <p className="mt-2 text-black/55">
-          {isNew ? <>Номер заказа <b className="text-ink">{o.number}</b>. Мы уже начали его собирать.</> : formatDate(o.createdAt)}
+          {isNew ? <>Your order number is <b className="text-ink">{o.number}</b>. We've already started packing it.</> : formatDate(o.createdAt)}
         </p>
       </motion.div>
 
@@ -84,26 +84,26 @@ export default function OrderPage() {
           ))}
         </ul>
         <dl className="mt-4 space-y-1.5 border-t border-black/5 pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-black/55">Товары</dt><dd>{formatPrice(o.subtotal)}</dd></div>
-          {o.discount > 0 && <div className="flex justify-between text-brick-green"><dt>Скидка {o.promoCode}</dt><dd>−{formatPrice(o.discount)}</dd></div>}
-          <div className="flex justify-between"><dt className="text-black/55">Доставка</dt><dd>{o.shipping === 0 ? 'Бесплатно' : formatPrice(o.shipping)}</dd></div>
-          <div className="flex justify-between pt-2 font-display text-xl font-black"><dt>Итого</dt><dd>{formatPrice(o.total)}</dd></div>
+          <div className="flex justify-between"><dt className="text-black/55">Items</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+          {o.discount > 0 && <div className="flex justify-between text-brick-green"><dt>Discount {o.promoCode}</dt><dd>−{formatPrice(o.discount)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-black/55">Delivery</dt><dd>{o.shipping === 0 ? 'Free' : formatPrice(o.shipping)}</dd></div>
+          <div className="flex justify-between pt-2 font-display text-xl font-black"><dt>Total</dt><dd>{formatPrice(o.total)}</dd></div>
         </dl>
         <div className="mt-6 grid gap-4 rounded-2xl bg-black/[0.03] p-4 text-sm sm:grid-cols-2">
           <div>
-            <p className="font-semibold">Доставка</p>
+            <p className="font-semibold">Delivery</p>
             <p className="text-black/60">{o.fullName}<br />{o.street}, {o.postalCode} {o.city}, {o.country}</p>
           </div>
           <div>
-            <p className="font-semibold">Оплата</p>
-            <p className="text-black/60">Карта •••• {o.paymentLast4}</p>
+            <p className="font-semibold">Payment</p>
+            <p className="text-black/60">Card •••• {o.paymentLast4}</p>
           </div>
         </div>
       </div>
 
       <div className="mt-8 flex justify-center gap-3">
-        <Link to="/catalog" className="btn-yellow">Продолжить покупки</Link>
-        <Link to="/account" className="btn-ghost">Все заказы</Link>
+        <Link to="/catalog" className="btn-yellow">Continue shopping</Link>
+        <Link to="/account" className="btn-ghost">All orders</Link>
       </div>
     </div>
   )

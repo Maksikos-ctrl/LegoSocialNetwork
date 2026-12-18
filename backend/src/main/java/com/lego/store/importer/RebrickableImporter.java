@@ -79,7 +79,7 @@ public class RebrickableImporter implements ApplicationRunner {
                     .orElseGet(() -> themes.save(Theme.builder()
                             .slug(Slugs.of(rbTheme.name()))
                             .name(rbTheme.name())
-                            .tagline("Наборы серии " + rbTheme.name())
+                            .tagline(rbTheme.name() + " sets")
                             .color(COLORS[Math.floorMod(rebrickableThemeId, COLORS.length)])
                             .rebrickableId(rebrickableThemeId)
                             .build()));
@@ -108,8 +108,8 @@ public class RebrickableImporter implements ApplicationRunner {
                         .price(price)
                         .stock(5 + Math.floorMod(s.setNum().hashCode(), 30))
                         .imageUrl(s.imageUrl())
-                        .description("Набор " + s.name() + " (" + s.setNum() + ") из серии " + theme.getName()
-                                + ": " + s.numParts() + " деталей, " + s.year() + " год.")
+                        .description(s.name() + " (" + s.setNum() + ") from the " + theme.getName() + " theme"
+                                + ": " + s.numParts() + " pieces, released in " + s.year() + ".")
                         .build());
                 created++;
             }

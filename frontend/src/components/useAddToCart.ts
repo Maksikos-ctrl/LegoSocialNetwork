@@ -9,11 +9,11 @@ export function useAddToCart() {
   const toast = useUi((s) => s.toast)
   return (set: SetCard, from?: HTMLElement | null, qty = 1) => {
     if (set.stock <= 0) {
-      toast('Этот набор закончился', 'error')
+      toast('This set is sold out', 'error')
       return
     }
     add(set, qty)
     if (from) fly(set.imageUrl, from.getBoundingClientRect())
-    toast(`«${set.name}» в корзине`)
+    toast(`${set.name} added to cart`)
   }
 }

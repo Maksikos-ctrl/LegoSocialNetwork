@@ -12,32 +12,32 @@ import { SetCard, SetCardSkeleton } from '../components/SetCard'
 import { Empty } from '../components/Empty'
 
 const SORTS = [
-  { value: 'popular', label: 'Популярные' },
-  { value: 'newest', label: 'Сначала новые' },
-  { value: 'price-asc', label: 'Сначала дешевле' },
-  { value: 'price-desc', label: 'Сначала дороже' },
-  { value: 'rating', label: 'По рейтингу' },
-  { value: 'pieces', label: 'Больше деталей' },
+  { value: 'popular', label: 'Most popular' },
+  { value: 'newest', label: 'Newest first' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'rating', label: 'Top rated' },
+  { value: 'pieces', label: 'Most pieces' },
 ]
 
 const PRICE_RANGES = [
-  { label: 'До 50 €', min: undefined, max: 50 },
-  { label: '50 – 150 €', min: 50, max: 150 },
-  { label: '150 – 400 €', min: 150, max: 400 },
-  { label: 'От 400 €', min: 400, max: undefined },
+  { label: 'Under €50', min: undefined, max: 50 },
+  { label: '€50 – 150', min: 50, max: 150 },
+  { label: '€150 – 400', min: 150, max: 400 },
+  { label: '€400+', min: 400, max: undefined },
 ]
 
 const PIECE_RANGES = [
-  { label: 'До 1 000', min: undefined, max: 1000 },
-  { label: '1 000 – 3 000', min: 1000, max: 3000 },
-  { label: '3 000 – 5 000', min: 3000, max: 5000 },
+  { label: 'Under 1,000', min: undefined, max: 1000 },
+  { label: '1,000 – 3,000', min: 1000, max: 3000 },
+  { label: '3,000 – 5,000', min: 3000, max: 5000 },
   { label: '5 000+', min: 5000, max: undefined },
 ]
 
 const AGES = [
-  { label: 'Для детей 6+', value: 9 },
-  { label: 'Подросткам 10+', value: 14 },
-  { label: 'Взрослым 18+', value: undefined },
+  { label: 'Kids 6+', value: 9 },
+  { label: 'Teens 10+', value: 14 },
+  { label: 'Adults 18+', value: undefined },
 ]
 
 export default function Catalog() {
@@ -93,17 +93,17 @@ export default function Catalog() {
     filters.q && { key: 'q', label: `«${filters.q}»`, clear: () => update({ q: undefined }) },
     (filters.minPrice || filters.maxPrice) && {
       key: 'price',
-      label: `${filters.minPrice ?? 0} – ${filters.maxPrice ?? '∞'} €`,
+      label: `€${filters.minPrice ?? 0} – ${filters.maxPrice ?? '∞'}`,
       clear: () => update({ minPrice: undefined, maxPrice: undefined }),
     },
     (filters.minPieces || filters.maxPieces) && {
       key: 'pieces',
-      label: `${filters.minPieces ?? 0} – ${filters.maxPieces ?? '∞'} дет.`,
+      label: `${filters.minPieces ?? 0} – ${filters.maxPieces ?? '∞'} pcs`,
       clear: () => update({ minPieces: undefined, maxPieces: undefined }),
     },
-    filters.age && { key: 'age', label: `Возраст до ${filters.age}`, clear: () => update({ age: undefined }) },
-    filters.onSale && { key: 'sale', label: 'Со скидкой', clear: () => update({ onSale: undefined }) },
-    filters.inStock && { key: 'stock', label: 'В наличии', clear: () => update({ inStock: undefined }) },
+    filters.age && { key: 'age', label: `Ages up to ${filters.age}`, clear: () => update({ age: undefined }) },
+    filters.onSale && { key: 'sale', label: 'On sale', clear: () => update({ onSale: undefined }) },
+    filters.inStock && { key: 'stock', label: 'In stock', clear: () => update({ inStock: undefined }) },
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
 
   useEffect(() => {
@@ -112,7 +112,7 @@ export default function Catalog() {
 
   const filterPanel = (
     <div className="space-y-8">
-      <FilterGroup title="Серии">
+      <FilterGroup title="Themes">
         <div className="flex flex-wrap gap-2">
           {facets?.themes.map((t) => {
             const active = filters.theme.includes(t.slug)
@@ -134,21 +134,21 @@ export default function Catalog() {
           })}
         </div>
       </FilterGroup>
-      <FilterGroup title="Цена">
+      <FilterGroup title="Price">
         <RangeButtons
           ranges={PRICE_RANGES}
           isActive={(r) => String(r.min ?? '') === (filters.minPrice ?? '') && String(r.max ?? '') === (filters.maxPrice ?? '')}
           onPick={(r, active) => update(active ? { minPrice: undefined, maxPrice: undefined } : { minPrice: r.min?.toString(), maxPrice: r.max?.toString() })}
         />
       </FilterGroup>
-      <FilterGroup title="Количество деталей">
+      <FilterGroup title="Pieces">
         <RangeButtons
           ranges={PIECE_RANGES}
           isActive={(r) => String(r.min ?? '') === (filters.minPieces ?? '') && String(r.max ?? '') === (filters.maxPieces ?? '')}
           onPick={(r, active) => update(active ? { minPieces: undefined, maxPieces: undefined } : { minPieces: r.min?.toString(), maxPieces: r.max?.toString() })}
         />
       </FilterGroup>
-      <FilterGroup title="Возраст">
+      <FilterGroup title="Age">
         <div className="flex flex-col gap-2">
           {AGES.map((a) => {
             const active = (filters.age ?? '') === String(a.value ?? '')
@@ -161,9 +161,9 @@ export default function Catalog() {
           })}
         </div>
       </FilterGroup>
-      <FilterGroup title="Дополнительно">
-        <Toggle label="Только со скидкой" checked={!!filters.onSale} onChange={(v) => update({ onSale: v ? 'true' : undefined })} />
-        <Toggle label="Только в наличии" checked={!!filters.inStock} onChange={(v) => update({ inStock: v ? 'true' : undefined })} />
+      <FilterGroup title="More">
+        <Toggle label="On sale only" checked={!!filters.onSale} onChange={(v) => update({ onSale: v ? 'true' : undefined })} />
+        <Toggle label="In stock only" checked={!!filters.inStock} onChange={(v) => update({ inStock: v ? 'true' : undefined })} />
       </FilterGroup>
     </div>
   )
@@ -171,15 +171,15 @@ export default function Catalog() {
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">Каталог</h1>
+        <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">Catalog</h1>
         <p className="mt-3 text-black/55">
-          {query.isLoading ? 'Загружаем наборы…' : `${formatNumber(total)} ${plural(total, 'набор', 'набора', 'наборов')}`}
+          {query.isLoading ? 'Loading sets…' : `${formatNumber(total)} ${plural(total, 'set', 'sets')}`}
         </p>
       </motion.div>
 
       <div className="sticky top-20 z-30 -mx-2 mt-8 flex flex-wrap items-center gap-2 rounded-full bg-paper/80 px-2 py-2 backdrop-blur-lg">
         <button onClick={() => setFiltersOpen(true)} className="btn-ghost px-4 py-2 lg:hidden">
-          <SlidersHorizontal size={16} /> Фильтры
+          <SlidersHorizontal size={16} /> Filters
         </button>
         <LayoutGroup>
           <AnimatePresence>
@@ -199,7 +199,7 @@ export default function Catalog() {
           </AnimatePresence>
           {activeChips.length > 1 && (
             <motion.button layout onClick={() => setParams({}, { replace: true })} className="px-2 text-sm font-medium text-black/50 underline-offset-4 hover:underline">
-              Сбросить всё
+              Clear all
             </motion.button>
           )}
         </LayoutGroup>
@@ -226,9 +226,9 @@ export default function Catalog() {
               {Array.from({ length: 6 }, (_, i) => <SetCardSkeleton key={i} />)}
             </div>
           ) : query.isError ? (
-            <Empty title="Не удалось загрузить каталог" text="Проверьте, что бэкенд запущен на порту 8088." action={<button className="btn-primary" onClick={() => query.refetch()}>Повторить</button>} />
+            <Empty title="Couldn't load the catalog" text="Make sure the backend is running on port 8088." action={<button className="btn-primary" onClick={() => query.refetch()}>Retry</button>} />
           ) : sets.length === 0 ? (
-            <Empty title="Ничего не нашлось" text="Попробуйте убрать часть фильтров или изменить запрос." action={<button className="btn-primary" onClick={() => setParams({})}>Сбросить фильтры</button>} />
+            <Empty title="Nothing found" text="Try removing some filters or changing your search." action={<button className="btn-primary" onClick={() => setParams({})}>Clear filters</button>} />
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -238,7 +238,7 @@ export default function Catalog() {
                 <div className="mt-12 flex justify-center">
                   <button className="btn-primary px-10" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
                     {query.isFetchingNextPage ? <LoaderCircle className="animate-spin" size={18} /> : null}
-                    Показать ещё
+                    Load more
                   </button>
                 </div>
               )}
@@ -265,7 +265,7 @@ export default function Catalog() {
               <div className="mx-auto mb-6 h-1.5 w-12 rounded-full bg-black/15" />
               {filterPanel}
               <button className="btn-primary mt-8 w-full" onClick={() => setFiltersOpen(false)}>
-                Показать {formatNumber(total)} {plural(total, 'набор', 'набора', 'наборов')}
+                Show {formatNumber(total)} {plural(total, 'set', 'sets')}
               </button>
             </motion.div>
           </>

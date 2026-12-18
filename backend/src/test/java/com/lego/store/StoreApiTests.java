@@ -55,7 +55,7 @@ class StoreApiTests {
     void registerQuoteCheckoutAndReview() throws Exception {
         var auth = json.readTree(mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"firstName":"Анна","lastName":"Б","email":"anna@test.dev","password":"supersecret"}
+                                {"firstName":"Anna","lastName":"B","email":"anna@test.dev","password":"supersecret"}
                                 """))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString());
@@ -73,7 +73,7 @@ class StoreApiTests {
                 .andExpect(jsonPath("$.total").value(49.97));
 
         var checkout = """
-                {"items":[{"setId":%d,"quantity":2}],"fullName":"Анна Б","phone":"+100","country":"DE",
+                {"items":[{"setId":%d,"quantity":2}],"fullName":"Anna B","phone":"+100","country":"DE",
                  "city":"Berlin","street":"Main 1","postalCode":"10115","deliveryMethod":"courier",
                  "cardNumber":"4242 4242 4242 4242"}
                 """.formatted(setId);
@@ -94,7 +94,7 @@ class StoreApiTests {
 
         mvc.perform(post("/sets/porsche-963-76916/reviews").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"rating\":5,\"title\":\"Класс\",\"body\":\"Собрала за вечер\"}"))
+                        .content("{\"rating\":5,\"title\":\"Great\",\"body\":\"Built it in one evening\"}"))
                 .andExpect(status().isCreated());
         mvc.perform(get("/sets/porsche-963-76916"))
                 .andExpect(jsonPath("$.set.rating").value(5.0))

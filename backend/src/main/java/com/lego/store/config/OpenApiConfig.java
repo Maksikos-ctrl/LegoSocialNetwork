@@ -15,7 +15,7 @@ public class OpenApiConfig {
     OpenAPI brickHouseOpenApi() {
         return new OpenAPI()
                 .info(new Info().title("BrickHouse API").version("1.0")
-                        .description("REST API магазина LEGO-наборов"))
+                        .description("REST API for the LEGO set store"))
                 .addSecurityItem(new SecurityRequirement().addList("bearer"))
                 .components(new Components().addSecuritySchemes("bearer",
                         new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")));
