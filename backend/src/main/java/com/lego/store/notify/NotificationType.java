@@ -1,0 +1,5 @@
+package com.lego.store.notify;
+
+public enum NotificationType {
+    FOLLOW, LIKE, COMMENT, MOC_LIKE, DEAL_REQUEST, DEAL_ACCEPTED, DEAL_DECLINED, DEAL_COMPLETED, DEAL_CANCELLED, REVIEW
+}

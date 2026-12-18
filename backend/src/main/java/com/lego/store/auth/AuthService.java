@@ -55,6 +55,7 @@ public class AuthService {
         var user = users.findByEmailIgnoreCase(req.email().trim())
                 .filter(u -> encoder.matches(req.password(), u.getPassword()))
                 .orElseThrow(() -> new BadCredentialsException("bad credentials"));
+        if (user.isBlocked()) throw new BusinessException("error.accountBlocked");
         return new AuthResponse(jwt.generate(user), UserView.of(user));
     }
 }

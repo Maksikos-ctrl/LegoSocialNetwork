@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Camera, Pencil, UserCheck, UserPlus } from 'lucide-react'
+import { Camera, MessageCircle, Pencil, Store, UserCheck, UserPlus } from 'lucide-react'
 import clsx from 'clsx'
 import { api, ApiError } from '../lib/api'
 import type { CollectorProfile, SetCard as SetCardType } from '../lib/types'
@@ -15,6 +15,7 @@ import { SetCard } from '../components/SetCard'
 import { CountUp } from '../components/CountUp'
 import { Empty } from '../components/Empty'
 import { useT } from '../i18n'
+import { Seo } from '../components/Seo'
 
 export default function Collector() {
   const t = useT()
@@ -59,6 +60,7 @@ export default function Collector() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 pt-32">
+      <Seo title={`${p.collector.name} (@${p.collector.handle})`} description={p.bio ?? undefined} path={`/u/${p.collector.handle}`} />
       <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[40px] bg-white p-6 ring-1 ring-black/5 sm:p-10">
         <div className="absolute inset-x-0 top-0 h-28" style={{ background: `linear-gradient(120deg, ${p.collector.avatarColor ?? '#ffd500'}, transparent)` }} />
         <div className="relative flex flex-wrap items-end gap-6">
@@ -67,8 +69,9 @@ export default function Collector() {
           </motion.div>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-3xl font-black sm:text-4xl">{p.collector.name}</h1>
-            <p className="text-black/50">@{p.collector.handle} · {t('collector.since', { date: formatDate(p.joinedAt) })}</p>
+            <p className="text-black/60">@{p.collector.handle} · {t('collector.since', { date: formatDate(p.joinedAt) })}</p>
             {p.bio && <p className="mt-3 max-w-xl text-black/75">{p.bio}</p>}
+            <Link to={`/market/sellers/${p.collector.handle}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-black/60 hover:text-ink hover:underline"><Store size={15} /> {t('market.sellerProfile')}</Link>
           </div>
           {p.me ? (
             <div className="flex gap-2">
@@ -76,6 +79,8 @@ export default function Collector() {
               <Link to="/account?tab=profile" className="btn-ghost"><Pencil size={16} /> {t('collector.edit')}</Link>
             </div>
           ) : token ? (
+            <div className="flex flex-wrap gap-2">
+            <Link to={`/messages?with=${p.collector.handle}`} className="btn-ghost"><MessageCircle size={17} /> {t('chat.write')}</Link>
             <motion.button whileTap={{ scale: 0.94 }} onClick={() => follow.mutate(!p.followedByMe)} disabled={follow.isPending} className={clsx(p.followedByMe ? 'btn-ghost' : 'btn-primary', 'min-w-40')}>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={String(p.followedByMe)} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }} className="flex items-center gap-2">
@@ -83,6 +88,7 @@ export default function Collector() {
                 </motion.span>
               </AnimatePresence>
             </motion.button>
+            </div>
           ) : (
             <Link to="/login" state={{ from: `/u/${handle}` }} className="btn-primary"><UserPlus size={17} /> {t('collector.follow')}</Link>
           )}
@@ -91,7 +97,7 @@ export default function Collector() {
           {stats.map((s) => (
             <div key={s.label} className="rounded-3xl bg-black/[0.03] p-4">
               <dd className="font-display text-2xl font-black"><CountUp to={s.value} /></dd>
-              <dt className="text-sm text-black/55">{s.label}</dt>
+              <dt className="text-sm text-black/60">{s.label}</dt>
             </div>
           ))}
         </dl>
@@ -113,7 +119,7 @@ export default function Collector() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton aspect-[3/4]" />)}</div>
         ) : collection.data?.sets.length ? (
           <>
-            <p className="mb-5 text-sm text-black/55">{t('collector.collectionSummary', { count: collection.data.sets.length, pieces: formatNumber(collection.data.pieces) })}</p>
+            <p className="mb-5 text-sm text-black/60">{t('collector.collectionSummary', { count: collection.data.sets.length, pieces: formatNumber(collection.data.pieces) })}</p>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {collection.data.sets.map((s, i) => <SetCard key={s.id} set={s} index={i} />)}
             </div>

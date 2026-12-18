@@ -59,6 +59,10 @@ public class User implements UserDetails {
     @Column(columnDefinition = "integer default 0 not null")
     private int points;
 
+    /** Blocked by an admin: cannot sign in, existing tokens stop working. */
+    @Column(columnDefinition = "boolean default false not null")
+    private boolean blocked;
+
     @CreatedDate
     @Column(updatable = false)
     private Instant createdAt;
@@ -74,6 +78,11 @@ public class User implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return !blocked;
     }
 
     @Override

@@ -92,3 +92,13 @@ app:
     # Rebrickable theme ids to import (158 Star Wars, 1 Technic, 721 Icons...)
     theme-ids: [158, 1, 721]
     sets-per-theme: 20
+  ai:
+    # https://platform.claude.com: without a key the gift helper uses its own matching
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${AI_MODEL:claude-opus-5-5}
+    effort: ${AI_EFFORT:low}
+    # gift helper requests per visitor per minute
+    per-minute: 6
+  demo:
+    # demo collectors, MOCs and marketplace listings when the community is empty
+    community: ${DEMO_COMMUNITY:true}

@@ -19,7 +19,7 @@ export function SectionTitle({ eyebrow, title, action }: { eyebrow: string; titl
   return (
     <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-black/40">{eyebrow}</p>
+        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-black/60">{eyebrow}</p>
         <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
       </div>
       {action}

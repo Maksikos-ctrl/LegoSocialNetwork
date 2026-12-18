@@ -13,7 +13,7 @@ export function SetImage({ src, alt, className, color = '#ffd500' }: Props) {
       {state === 'error' ? (
         <div className="flex w-full flex-col items-center gap-2 opacity-80">
           <Brick color={color} studs={3} className="w-3/5 max-w-24 drop-shadow-lg" />
-          <span className="hidden px-2 text-center text-xs font-medium text-black/40 @[10rem]:block">{alt}</span>
+          <span className="hidden px-2 text-center text-xs font-medium text-black/75 @[10rem]:block">{alt}</span>
         </div>
       ) : (
         <img

@@ -5,6 +5,7 @@ import { ShoppingBag, Trash2, Truck, X } from 'lucide-react'
 import { useCart } from '../store/cart'
 import { useUi } from '../store/ui'
 import { formatPrice } from '../lib/format'
+import { PartSwatch } from './Mosaic'
 import { SetImage } from './SetImage'
 import { QuantityStepper } from './QuantityStepper'
 import { useT } from '../i18n'
@@ -76,7 +77,7 @@ export function CartDrawer() {
                     <ShoppingBag size={56} className="text-black/20" />
                   </motion.div>
                   <p className="mt-4 font-display text-lg font-semibold">{t('cart.empty')}</p>
-                  <p className="mt-1 text-sm text-black/50">{t('cart.emptyText')}</p>
+                  <p className="mt-1 text-sm text-black/60">{t('cart.emptyText')}</p>
                   <button className="btn-yellow mt-6" onClick={() => { setOpen(false); navigate('/catalog') }}>
                     {t('common.browseCatalog')}
                   </button>
@@ -93,20 +94,21 @@ export function CartDrawer() {
                         exit={{ opacity: 0, x: -80, height: 0, marginTop: 0, transition: { duration: 0.25 } }}
                         className="flex gap-4 rounded-3xl bg-white p-3 ring-1 ring-black/5"
                       >
-                        <Link to={`/sets/${item.slug}`} onClick={() => setOpen(false)} className="size-24 shrink-0 rounded-2xl bg-[#f6f3ec] p-2">
-                          <SetImage src={item.imageUrl} alt={item.name} className="h-full w-full" />
+                        <Link to={item.partId ? `/mocs/${item.slug}` : `/sets/${item.slug}`} onClick={() => setOpen(false)} className="size-24 shrink-0 rounded-2xl bg-[#f6f3ec] p-2">
+                          {item.partId ? <PartSwatch color={item.colorHex ?? '#9ba19d'} className="h-full w-full" /> : <SetImage src={item.imageUrl} alt={item.name} className="h-full w-full" />}
                         </Link>
                         <div className="flex min-w-0 flex-1 flex-col">
                           <div className="flex items-start justify-between gap-2">
-                            <Link to={`/sets/${item.slug}`} onClick={() => setOpen(false)} className="line-clamp-2 text-sm font-semibold leading-snug">
+                            <Link to={item.partId ? `/mocs/${item.slug}` : `/sets/${item.slug}`} onClick={() => setOpen(false)} className="line-clamp-2 text-sm font-semibold leading-snug">
                               {item.name}
+                              {item.partId && <span className="block text-xs font-normal text-black/60">{t('moc.partNo', { number: item.setNumber })}</span>}
                             </Link>
                             <button onClick={() => remove(item.id)} className="text-black/30 transition hover:text-brick-red" aria-label={t('common.remove')}>
                               <Trash2 size={16} />
                             </button>
                           </div>
                           <div className="mt-auto flex items-center justify-between">
-                            <QuantityStepper size="sm" value={item.quantity} max={Math.min(item.stock, 20)} onChange={(q) => setQuantity(item.id, q)} />
+                            <QuantityStepper size="sm" value={item.quantity} max={item.partId ? item.stock : Math.min(item.stock, 20)} onChange={(q) => setQuantity(item.id, q)} />
                             <span className="font-display font-bold">{formatPrice(item.price * item.quantity)}</span>
                           </div>
                         </div>

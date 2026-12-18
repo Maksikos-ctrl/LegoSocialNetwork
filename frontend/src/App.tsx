@@ -14,6 +14,7 @@ import { CompareBar } from './components/CompareBar'
 import { applyTheme, useThemeMode, watchSystemTheme } from './store/theme'
 import { syncWishlist, useWishlist } from './store/wishlist'
 import { useRefreshMe } from './lib/useMe'
+import { useRealtime } from './lib/realtime'
 
 const Catalog = lazy(() => import('./pages/Catalog'))
 const SetPage = lazy(() => import('./pages/SetPage'))
@@ -27,6 +28,17 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const Community = lazy(() => import('./pages/Community'))
 const Collector = lazy(() => import('./pages/Collector'))
 const Compare = lazy(() => import('./pages/Compare'))
+const Mocs = lazy(() => import('./pages/Mocs'))
+const MocPage = lazy(() => import('./pages/MocPage'))
+const MocNew = lazy(() => import('./pages/MocNew'))
+const Market = lazy(() => import('./pages/Market'))
+const ListingPage = lazy(() => import('./pages/ListingPage'))
+const MarketSell = lazy(() => import('./pages/MarketSell'))
+const MarketDeals = lazy(() => import('./pages/MarketDeals'))
+const Seller = lazy(() => import('./pages/Seller'))
+const Messages = lazy(() => import('./pages/Messages'))
+const Gift = lazy(() => import('./pages/Gift'))
+const Admin = lazy(() => import('./pages/Admin'))
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const token = useAuth((s) => s.token)
@@ -48,9 +60,8 @@ export default function App() {
     firstLang.current = lang
   }, [lang, queryClient])
 
-  useEffect(() => {
-    if (!location.pathname.startsWith('/sets/')) document.title = 'BrickHouse · LEGO set store'
-  }, [location.pathname])
+  // notifications and chat messages arrive over one stream while signed in
+  useRealtime()
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
@@ -82,7 +93,8 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Navbar />
-      <AnimatePresence mode="wait">
+      {/* initial={false}: the first page shows at once (and prerendered HTML stays visible) */}
+      <AnimatePresence mode="wait" initial={false}>
         <motion.main
           key={location.pathname}
           initial={{ opacity: 0, y: 16 }}
@@ -106,6 +118,18 @@ export default function App() {
               <Route path="/community" element={<Community />} />
               <Route path="/u/:handle" element={<Collector />} />
               <Route path="/compare" element={<Compare />} />
+              <Route path="/mocs" element={<Mocs />} />
+              <Route path="/mocs/new" element={<RequireAuth><MocNew /></RequireAuth>} />
+              <Route path="/mocs/:slug" element={<MocPage />} />
+              <Route path="/market" element={<Market />} />
+              <Route path="/market/sell" element={<RequireAuth><MarketSell /></RequireAuth>} />
+              <Route path="/market/deals" element={<RequireAuth><MarketDeals /></RequireAuth>} />
+              <Route path="/market/sellers/:handle" element={<Seller />} />
+              <Route path="/market/:id" element={<ListingPage />} />
+              <Route path="/messages" element={<RequireAuth><Messages /></RequireAuth>} />
+              <Route path="/messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
+              <Route path="/gift" element={<Gift />} />
+              <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

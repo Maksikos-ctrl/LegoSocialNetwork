@@ -47,12 +47,13 @@ public class OrderService {
     private final StripeGateway stripe;
     private final ApplicationEventPublisher events;
     private final AppProperties props;
+    private final com.lego.store.moc.MocPartRepository parts;
 
     @Transactional(readOnly = true)
     public Quote quote(QuoteRequest req, User user) {
         int balance = user == null ? 0 : users.findById(user.getId()).map(User::getPoints).orElse(0);
         return price(req.items(), req.promoCode(), req.deliveryMethod(), req.usePoints() ? balance : 0, balance,
-                loadSets(req.items()), false);
+                loadSets(req.items()), loadParts(req.items()), false);
     }
 
     @Transactional
@@ -63,8 +64,9 @@ public class OrderService {
             throw new BusinessException("validation.cardNumber");
         }
         var bySet = loadSets(req.items());
+        var byPart = loadParts(req.items());
         var quote = price(req.items(), req.promoCode(), req.deliveryMethod(),
-                req.usePoints() ? customer.getPoints() : 0, customer.getPoints(), bySet, true);
+                req.usePoints() ? customer.getPoints() : 0, customer.getPoints(), bySet, byPart, true);
 
         var order = CustomerOrder.builder()
                 .number(newNumber())
@@ -89,6 +91,16 @@ public class OrderService {
 
         // stock is reserved now and given back if the payment is cancelled
         for (var line : merge(req.items())) {
+            if (line.partId() != null) {
+                var part = byPart.get(line.partId());
+                order.addItem(OrderItem.builder()
+                        .setNumber(part.getPartNumber())
+                        .name(partName(part))
+                        .unitPrice(part.getUnitPrice())
+                        .quantity(line.quantity())
+                        .build());
+                continue;
+            }
             LegoSet set = bySet.get(line.setId());
             set.setStock(set.getStock() - line.quantity());
             set.setSoldCount(set.getSoldCount() + line.quantity());
@@ -164,6 +176,29 @@ public class OrderService {
             throw new BusinessException("error.orderNotCancellable");
         }
         cancelInternal(order);
+        return OrderView.of(order);
+    }
+
+    /** Admin moves an order along the timeline by hand, or cancels it (stock and points are returned). */
+    @Transactional
+    public OrderView adminMove(String number, OrderStatus next) {
+        var order = orders.findByNumber(number).orElseThrow(() -> new NotFoundException("error.orderNotFound"));
+        var current = order.getStatus();
+        if (current == next) return OrderView.of(order);
+        if (current == OrderStatus.CANCELLED || current == OrderStatus.DELIVERED) {
+            throw new BusinessException("error.orderFinal");
+        }
+        if (next == OrderStatus.CANCELLED) {
+            cancelInternal(order);
+        } else if (next == OrderStatus.PAID && current == OrderStatus.PENDING_PAYMENT) {
+            markPaid(order);
+        } else if (next.ordinal() > current.ordinal() && current != OrderStatus.PENDING_PAYMENT) {
+            if (next == OrderStatus.SHIPPED && order.getTrackingNumber() == null) order.setTrackingNumber(trackingNumber());
+            order.moveTo(next);
+            events.publishEvent(new OrderStatusChanged(order.getId(), next));
+        } else {
+            throw new BusinessException("error.orderStatusMove");
+        }
         return OrderView.of(order);
     }
 
@@ -275,8 +310,22 @@ public class OrderService {
                 .build());
     }
 
+    private Map<Long, com.lego.store.moc.MocPart> loadParts(List<CartLine> lines) {
+        var ids = lines.stream().map(CartLine::partId).filter(Objects::nonNull).collect(Collectors.toSet());
+        if (ids.isEmpty()) return Map.of();
+        var found = parts.findByIdIn(ids).stream().collect(Collectors.toMap(com.lego.store.moc.MocPart::getId, Function.identity()));
+        if (found.size() != ids.size()) {
+            throw new NotFoundException("error.partsUnavailable");
+        }
+        return found;
+    }
+
+    private static String partName(com.lego.store.moc.MocPart part) {
+        return part.getName() + " · " + part.getColor();
+    }
+
     private Map<Long, LegoSet> loadSets(List<CartLine> lines) {
-        var ids = lines.stream().map(CartLine::setId).collect(Collectors.toSet());
+        var ids = lines.stream().map(CartLine::setId).filter(Objects::nonNull).collect(Collectors.toSet());
         var found = sets.findAllById(ids).stream().collect(Collectors.toMap(LegoSet::getId, Function.identity()));
         if (found.size() != ids.size()) {
             throw new NotFoundException("error.setsUnavailable");
@@ -285,11 +334,19 @@ public class OrderService {
     }
 
     private Quote price(List<CartLine> rawLines, String promoCode, String deliveryMethod, int pointsToSpend,
-                        int pointsBalance, Map<Long, LegoSet> bySet, boolean strict) {
+                        int pointsBalance, Map<Long, LegoSet> bySet, Map<Long, com.lego.store.moc.MocPart> byPart, boolean strict) {
         var shop = props.shop();
         var lines = new ArrayList<QuoteLine>();
         BigDecimal subtotal = BigDecimal.ZERO;
         for (var line : merge(rawLines)) {
+            if (line.partId() != null) {
+                var part = byPart.get(line.partId());
+                var partTotal = part.getUnitPrice().multiply(BigDecimal.valueOf(line.quantity()));
+                subtotal = subtotal.add(partTotal);
+                lines.add(new QuoteLine(null, part.getMoc().getSlug(), partName(part), null, part.getUnitPrice(),
+                        line.quantity(), 999, partTotal, part.getId()));
+                continue;
+            }
             var set = bySet.get(line.setId());
             int qty = line.quantity();
             if (qty > set.getStock()) {
@@ -301,7 +358,7 @@ public class OrderService {
             var lineTotal = set.getPrice().multiply(BigDecimal.valueOf(qty));
             subtotal = subtotal.add(lineTotal);
             lines.add(new QuoteLine(set.getId(), set.getSlug(), set.getName(), set.getImageUrl(),
-                    set.getPrice(), qty, set.getStock(), lineTotal));
+                    set.getPrice(), qty, set.getStock(), lineTotal, null));
         }
 
         var promo = findPromo(promoCode);
@@ -340,11 +397,12 @@ public class OrderService {
                 .findFirst();
     }
 
-    /** Collapse duplicate lines for the same set. */
+    /** Collapse duplicate lines for the same set or part. */
     private static List<CartLine> merge(List<CartLine> lines) {
-        var merged = new LinkedHashMap<Long, Integer>();
-        lines.forEach(l -> merged.merge(l.setId(), l.quantity(), Integer::sum));
-        return merged.entrySet().stream().map(e -> new CartLine(e.getKey(), e.getValue())).toList();
+        var merged = new LinkedHashMap<String, CartLine>();
+        lines.forEach(l -> merged.merge((l.partId() != null ? "p" + l.partId() : "s" + l.setId()), l,
+                (a, b) -> new CartLine(a.setId(), a.partId(), a.quantity() + b.quantity())));
+        return List.copyOf(merged.values());
     }
 
     private static BigDecimal scale(BigDecimal v) {

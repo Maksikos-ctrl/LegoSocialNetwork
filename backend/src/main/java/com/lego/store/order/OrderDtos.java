@@ -10,13 +10,23 @@ import java.util.List;
 public final class OrderDtos {
     private OrderDtos() {}
 
-    public record CartLine(@NotNull Long setId, @Min(1) @Max(20) int quantity) {}
+    /** A set ({@code setId}, up to 20) or a single part of a MOC's parts list ({@code partId}, up to 999). */
+    public record CartLine(Long setId, Long partId, @Min(1) @Max(999) int quantity) {
+        public CartLine(Long setId, int quantity) {
+            this(setId, null, quantity);
+        }
+
+        @AssertTrue(message = "{validation.cartLine}")
+        public boolean isValidLine() {
+            return (setId == null) != (partId == null) && (partId != null || quantity <= 20);
+        }
+    }
 
     public record QuoteRequest(@NotEmpty @Valid List<CartLine> items, String promoCode,
                                String deliveryMethod, boolean usePoints) {}
 
     public record QuoteLine(Long setId, String slug, String name, String imageUrl,
-                            BigDecimal unitPrice, int quantity, int available, BigDecimal lineTotal) {}
+                            BigDecimal unitPrice, int quantity, int available, BigDecimal lineTotal, Long partId) {}
 
     public record Quote(List<QuoteLine> items, BigDecimal subtotal, BigDecimal discount, BigDecimal shipping,
                         BigDecimal total, String promoCode, Integer promoPercent, BigDecimal freeShippingThreshold,
@@ -41,7 +51,7 @@ public final class OrderDtos {
 
     public record OrderItemView(Long setId, String slug, String setNumber, String name, String imageUrl,
                                 BigDecimal unitPrice, int quantity) {
-        static OrderItemView of(OrderItem i) {
+        public static OrderItemView of(OrderItem i) {
             return new OrderItemView(i.getSet() == null ? null : i.getSet().getId(), i.getSlug(), i.getSetNumber(),
                     i.getName(), i.getImageUrl(), i.getUnitPrice(), i.getQuantity());
         }
@@ -56,7 +66,7 @@ public final class OrderDtos {
                             String deliveryMethod, String paymentMethod, String paymentLast4, String trackingNumber,
                             int pointsUsed, BigDecimal pointsDiscount, int pointsEarned,
                             List<TimelineStep> timeline, boolean cancellable) {
-        static OrderView of(CustomerOrder o) {
+        public static OrderView of(CustomerOrder o) {
             return new OrderView(o.getNumber(), o.getStatus(), o.getCreatedAt(),
                     o.getItems().stream().map(OrderItemView::of).toList(),
                     o.getSubtotal(), o.getDiscount(), o.getShipping(), o.getTotal(), o.getPromoCode(),

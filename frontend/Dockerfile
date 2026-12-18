@@ -3,6 +3,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# optional: the public site address (canonical links) and a running API to prerender pages with data
+ARG VITE_SITE_URL
+ARG PRERENDER_API_URL
+ENV VITE_SITE_URL=$VITE_SITE_URL PRERENDER_API_URL=$PRERENDER_API_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine

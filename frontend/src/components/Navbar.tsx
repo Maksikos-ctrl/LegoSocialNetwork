@@ -12,13 +12,17 @@ import { useT, type MessageKey } from '../i18n'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { SearchBox } from './SearchBox'
 import { ThemeToggle } from './ThemeToggle'
+import { NotificationBell } from './NotificationBell'
 
-const links: { to: string; label: MessageKey }[] = [
+const links: { to: string; label: MessageKey; mobileOnly?: boolean; wide?: boolean }[] = [
   { to: '/catalog', label: 'nav.catalog' },
-  { to: '/catalog?onSale=true', label: 'nav.deals' },
-  { to: '/catalog?sort=newest', label: 'nav.new' },
-  { to: '/themes', label: 'nav.themes' },
+  { to: '/catalog?onSale=true', label: 'nav.deals', wide: true },
+  { to: '/catalog?sort=newest', label: 'nav.new', mobileOnly: true },
+  { to: '/themes', label: 'nav.themes', mobileOnly: true },
+  { to: '/mocs', label: 'nav.mocs' },
+  { to: '/market', label: 'nav.market' },
   { to: '/community', label: 'nav.community' },
+  { to: '/gift', label: 'nav.gift' },
 ]
 
 export function Navbar() {
@@ -64,11 +68,11 @@ export function Navbar() {
           </Link>
 
           <nav className="ml-2 hidden items-center gap-0.5 xl:flex">
-            {links.map((l) => (
+            {links.filter((l) => !l.mobileOnly).map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
-                className="relative rounded-full px-3.5 py-2 text-sm font-medium text-black/70 transition hover:text-ink"
+                className={clsx(l.wide && 'hidden 2xl:block', 'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-black/70 transition hover:text-ink 2xl:px-3.5')}
               >
                 {t(l.label)}
               </NavLink>
@@ -80,7 +84,8 @@ export function Navbar() {
           <div className="ml-auto flex items-center gap-1 md:ml-0">
             <div className="hidden sm:block"><LanguageSwitcher /></div>
             <div className="hidden sm:block"><ThemeToggle /></div>
-            <IconLink to="/wishlist" label={t('nav.wishlist')} badge={wishCount}>
+            <NotificationBell />
+            <IconLink to="/wishlist" label={t('nav.wishlist')} badge={wishCount} className="hidden sm:grid">
               <Heart size={20} />
             </IconLink>
             <IconLink to={user ? '/account' : '/login'} label={user ? t('nav.account') : t('nav.signIn')}>
@@ -118,10 +123,10 @@ export function Navbar() {
               <X />
             </button>
             <SearchBox className="mt-6" inputClassName="bg-white/70 py-3.5 text-base" onDone={() => setMobileOpen(false)} />
-            <nav className="mt-8 flex flex-col gap-2">
-              {[...links.map((l) => ({ to: l.to, label: t(l.label) })), { to: '/wishlist', label: t('nav.wishlist') }, { to: user ? '/account' : '/login', label: user ? t('nav.account') : t('nav.signIn') }].map((l, i) => (
+            <nav className="mt-8 flex min-h-0 flex-col gap-1.5 overflow-y-auto">
+              {[...links.map((l) => ({ to: l.to, label: t(l.label) })), { to: '/wishlist', label: t('nav.wishlist') }, ...(user ? [{ to: '/messages', label: t('chat.title') }] : []), ...(user?.role === 'ADMIN' ? [{ to: '/admin', label: t('admin.title') }] : []), { to: user ? '/account' : '/login', label: user ? t('nav.account') : t('nav.signIn') }].map((l, i) => (
                 <motion.div key={l.to} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
-                  <Link to={l.to} onClick={() => setMobileOpen(false)} className="font-display text-4xl font-black">
+                  <Link to={l.to} onClick={() => setMobileOpen(false)} className="font-display text-3xl font-black sm:text-4xl">
                     {l.label}
                   </Link>
                 </motion.div>
@@ -135,9 +140,9 @@ export function Navbar() {
   )
 }
 
-function IconLink({ to, label, badge, children }: { to: string; label: string; badge?: number; children: React.ReactNode }) {
+function IconLink({ to, label, badge, className = 'grid', children }: { to: string; label: string; badge?: number; className?: string; children: React.ReactNode }) {
   return (
-    <Link to={to} className="relative grid size-10 place-items-center rounded-full transition hover:bg-black/5" aria-label={label} title={label}>
+    <Link to={to} className={clsx(className, 'relative size-10 place-items-center rounded-full transition hover:bg-black/5')} aria-label={label} title={label}>
       {children}
       <AnimatePresence>
         {badge ? (

@@ -4,14 +4,16 @@ import { ArrowRight } from 'lucide-react'
 import { useThemes } from '../lib/queries'
 import { Brick } from '../components/Brick'
 import { useT } from '../i18n'
+import { Seo } from '../components/Seo'
 
 export default function Themes() {
   const t = useT()
   const { data: themes, isLoading } = useThemes()
   return (
     <div className="mx-auto max-w-7xl px-6 pt-32">
+      <Seo title={t('nav.themes')} description={t('seo.themes')} path="/themes" />
       <h1 className="font-display text-5xl font-black tracking-tight sm:text-6xl">{t('themes.title')}</h1>
-      <p className="mt-3 max-w-xl text-black/55">{t('themes.text')}</p>
+      <p className="mt-3 max-w-xl text-black/60">{t('themes.text')}</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-56" />)}
         {themes?.map((th, i) => (

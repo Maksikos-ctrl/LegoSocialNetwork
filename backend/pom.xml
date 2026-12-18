@@ -20,6 +20,7 @@
         <jjwt.version>0.13.0</jjwt.version>
         <springdoc.version>3.3.0</springdoc.version>
         <stripe.version>35.0.0</stripe.version>
+        <anthropic.version>3.24.0</anthropic.version>
     </properties>
 
     <dependencies>
@@ -55,6 +56,12 @@
             <groupId>com.stripe</groupId>
             <artifactId>stripe-java</artifactId>
             <version>${stripe.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>${anthropic.version}</version>
         </dependency>
 
         <dependency>
