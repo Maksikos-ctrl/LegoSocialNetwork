@@ -1,6 +1,39 @@
 # BrickHouse: a LEGO set store
 
-A complete online store for LEGO sets. It has a catalog with instant search, set comparison, reviews, a wishlist with price-drop alerts, Stripe checkout, loyalty points, a collector community with build photos, dark mode, and it installs as a PWA. The frontend is animated with Motion and the backend runs on Spring Boot.
+A complete online store for LEGO sets, with a community around it. It has a catalog with instant search, set comparison, reviews, a wishlist with price-drop alerts, Stripe checkout, loyalty points, collector profiles with build photos, MOC builds with parts lists, a marketplace for used sets, chat and live notifications, an AI gift finder and an admin panel. It speaks English, Slovak, Czech and Russian, has a dark theme and installs as a PWA, and there is a mobile app for iPhone and Android. The frontend is animated with Motion and the backend runs on Spring Boot.
+
+[Screenshots](#screenshots) · [Stack](#stack) · [Quick start](#quick-start) · [What's inside](#whats-inside) · [API](#api) · [Environment variables](#environment-variables) · [Tests](#tests) · [Deploy](docs/DEPLOY.md) · [Mobile app](mobile/README.md)
+
+## Screenshots
+
+### Website
+
+| Home | Catalog (Russian, dark theme) |
+|---|---|
+| ![Home page](docs/screenshots/web-home.png) | ![Catalog in Russian with the dark theme](docs/screenshots/web-catalog-ru-dark.png) |
+| **Set page** | **Themes (Slovak)** |
+| ![Set page](docs/screenshots/web-set.png) | ![Themes page in Slovak](docs/screenshots/web-themes-sk.png) |
+| **MOC builds (dark theme)** | **MOC page with its parts list** |
+| ![MOC builds in the dark theme](docs/screenshots/web-mocs-dark.png) | ![MOC page](docs/screenshots/web-moc.png) |
+| **Marketplace** | **Gift finder (Czech)** |
+| ![Marketplace](docs/screenshots/web-market.png) | ![Gift finder in Czech](docs/screenshots/web-gift-cs.png) |
+| **Admin: dashboard** | **Admin: orders (dark theme)** |
+| ![Admin dashboard](docs/screenshots/web-admin.png) | ![Admin orders in the dark theme](docs/screenshots/web-admin-orders-dark.png) |
+
+<details>
+<summary>Home page in Russian with the dark theme</summary>
+
+![Home page in Russian with the dark theme](docs/screenshots/web-home-ru-dark.png)
+
+</details>
+
+### Mobile app
+
+| Shop | Set | Cart | Shop (Russian, dark) | Account (dark) | Community (Slovak) |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/mobile-shop.png" width="160" alt="Shop tab"> | <img src="docs/screenshots/mobile-set.png" width="160" alt="Set screen"> | <img src="docs/screenshots/mobile-cart.png" width="160" alt="Cart"> | <img src="docs/screenshots/mobile-shop-ru-dark.png" width="160" alt="Shop in Russian with the dark theme"> | <img src="docs/screenshots/mobile-account-dark.png" width="160" alt="Account in the dark theme"> | <img src="docs/screenshots/mobile-community-sk.png" width="160" alt="Community in Slovak"> |
+
+The screenshots come from a local run with the demo data (`DEMO_COMMUNITY=true`). The mobile ones are the app's web build (`npm run web`) at phone size.
 
 ## Stack
 
@@ -9,7 +42,7 @@ A complete online store for LEGO sets. It has a catalog with instant search, set
 | Backend (`backend/`) | Java 21, Spring Boot 4.2, Spring Security 7 + JWT, Spring Data JPA (Hibernate 7), PostgreSQL, springdoc OpenAPI, virtual threads |
 | Frontend (`frontend/`) | React 19, TypeScript 7, Vite 8, Tailwind CSS 4, Motion (framer-motion), TanStack Query, Zustand, React Router 7 |
 | Mobile app (`mobile/`) | Expo SDK 58, React Native 0.88, Expo Router, TanStack Query, Zustand, expo-secure-store |
-| Infrastructure | Docker Compose (Postgres + API + nginx), GitHub Actions |
+| Infrastructure | Docker Compose (Postgres + API + nginx + MailDev), Caddy with automatic HTTPS in production, GitHub Actions (CI and deploy) |
 
 ## Quick start
 
