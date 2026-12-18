@@ -17,6 +17,10 @@ spring:
     port: ${SMTP_PORT:1025}
     username: ${SMTP_USER:}
     password: ${SMTP_PASSWORD:}
+    properties:
+      # real SMTP providers (Brevo, Mailgun, Gmail...) on port 587 need both set to true
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
   servlet:
     multipart:
       max-file-size: 6MB
@@ -31,6 +35,8 @@ spring:
 
 server:
   port: ${PORT:8088}
+  # behind Caddy/nginx in production: trust X-Forwarded-Proto/Host so links use https
+  forward-headers-strategy: framework
   servlet:
     context-path: /api/v1
   compression:
@@ -41,6 +47,10 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    # a mail server hiccup must not mark the whole shop as down (emails are optional)
+    mail:
+      enabled: false
 
 springdoc:
   swagger-ui:

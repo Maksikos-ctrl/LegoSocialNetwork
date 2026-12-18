@@ -1,0 +1,105 @@
+name: Deploy
+
+# After CI passes on master: build the Docker images, push them to GHCR and roll them out
+# on the server over SSH. Set up once as described in docs/DEPLOY.md; until the
+# DEPLOY_HOST variable exists the deploy job is skipped and only the images are published.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/maksikos-ctrl/legosocialnetwork
+
+jobs:
+  images:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service == 'api' && 'backend' || 'frontend' }}
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.service }}:${{ github.event.workflow_run.head_sha || github.sha }}
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.service }}:latest
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  deploy:
+    needs: images
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.DEPLOY_DOMAIN }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+      HOST: ${{ vars.DEPLOY_HOST }}
+      USER: ${{ vars.DEPLOY_USER || 'deploy' }}
+      PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      APP_DIR: ${{ vars.DEPLOY_PATH || '/opt/brickhouse' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "${{ secrets.DEPLOY_KNOWN_HOSTS }}" ]; then
+            echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$PORT" "$HOST" > ~/.ssh/known_hosts
+          fi
+          printf 'Host prod\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n' "$HOST" "$USER" "$PORT" > ~/.ssh/config
+
+      - name: Copy compose files
+        run: |
+          ssh prod "mkdir -p $APP_DIR/deploy"
+          scp docker-compose.prod.yml prod:$APP_DIR/
+          scp deploy/Caddyfile deploy/deploy.sh deploy/.env.example prod:$APP_DIR/deploy/
+
+      - name: Roll out
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh prod "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
+          status=0
+          ssh prod "sh $APP_DIR/deploy/deploy.sh $TAG" || status=$?
+          ssh prod "docker logout ghcr.io" || true
+          exit $status
+
+      - name: Check the site answers
+        if: vars.DEPLOY_DOMAIN != ''
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "https://${{ vars.DEPLOY_DOMAIN }}/api/v1/actuator/health" && exit 0
+            sleep 10
+          done
+          exit 1

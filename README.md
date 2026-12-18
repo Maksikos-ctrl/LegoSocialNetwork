@@ -37,6 +37,10 @@ npm run dev        # http://localhost:5173
 
 To work against Postgres, start just the database with `docker compose up postgres` and run the backend without the `local` profile.
 
+### Production
+
+`docker-compose.prod.yml` runs the shop behind Caddy with automatic HTTPS, and the `Deploy` workflow ships every green `master` to the server. Setup takes about 15 minutes: see [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## What's inside
 
 **Catalog.** 50 real sets across 14 themes (Star Wars, Technic, Icons, Harry Potter, Marvel, Ideas and more), with their real set numbers, piece counts and release years. Images come from the Rebrickable CDN. Prices are based on euro retail prices, and some sets are on sale. The data lives in `backend/src/main/resources/data/catalog.json` and is loaded into an empty database on startup.
@@ -106,6 +110,8 @@ Base path `/api/v1`. The full schema is in Swagger UI.
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | empty: demo card payment |
 | `MAIL_ENABLED`, `MAIL_FROM` | `false`, `BrickHouse <shop@brickhouse.dev>` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | `localhost`, `1025`, empty, empty |
+| `SMTP_AUTH`, `SMTP_STARTTLS` | `false`, `false` (set both `true` for a real SMTP server on port 587) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@brickhouse.dev`, `admin12345` (change in production) |
 | `UPLOADS_DIR` | `./uploads` (build photos) |
 | `DEMO_ORDER_PROGRESS` | `true` (orders move along the timeline by themselves) |
 | `VITE_API_URL` (frontend) | `/api/v1` |
