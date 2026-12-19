@@ -49,15 +49,18 @@ export async function api<T>(
   if (res.status === 401 && token) useAuth.getState().logout()
   if (!res.ok) {
     let message = translate('common.somethingWrong')
+    let detail: string | undefined
     let fields: Record<string, string> = {}
     try {
       const data = await res.json()
-      message = data.detail ?? message
+      detail = data.detail
       fields = data.errors ?? {}
     } catch {
       /* empty body */
     }
-    if (res.status === 401 && !token) message = translate('common.signInToContinue')
+    if (detail) message = detail
+    // a bare 401 means the page needs a session; a 401 with a reason (wrong password on sign-in) keeps the reason
+    else if (res.status === 401 && !token) message = translate('common.signInToContinue')
     throw new ApiError(res.status, message, fields)
   }
   if (res.status === 204) return undefined as T
